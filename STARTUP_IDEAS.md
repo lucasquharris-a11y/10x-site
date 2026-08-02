@@ -34,3 +34,28 @@ An answer engine for the body where every answer is assembled strictly from prim
 - **Open questions:** Does the grading survive contact with a motivated reader who wants a yes? Regulatory line between information and medical advice. Whether "we'll tell you the evidence is weak" is a product people return to, or one they bounce off in favour of someone who sounds certain.
 
 ---
+
+## 4. Global Flight Delay Predictor
+
+A calibrated probability of delay on every commercial flight on earth, shown before you book, next to the fare. Flight search optimizes for price and elapsed time; both are stated with false precision. The same carrier, city pair and aircraft type at 06:15 and at 18:40 are presented as equivalent products separated only by convenience, when one is structurally far more likely to strand you.
+
+- **Problem:** Delay risk is the one variable in travel that nobody prices at the moment of decision. The information to know the difference exists, but is never assembled when a traveller is choosing — the parties who hold it have no commercial reason to show a customer that the flight they're about to buy is a bad bet.
+- **Solution:** A per-flight risk score built from six factor families, ordered by real signal strength: inbound rotation state, airport congestion at scheduled departure, convective and ceiling risk in the operating window, carrier record on that route and time band, airframe maintenance signature, and downstream exposure. All derivable from public position data, published schedules, weather, and licensed historical on-time records — no scraped carrier systems.
+- **Core insight:** The strongest predictor isn't weather, it's where your aircraft is right now. Aircraft fly 4–6 legs a day and delay is inherited down the rotation, not recovered. Your evening airframe is already in trouble at lunchtime, observable in public ADS-B data hours before the airline posts anything. Not "this route is often delayed" — a retrospective average anyone can compute — but "the specific tail assigned to your flight is 38 minutes behind in Houston."
+- **Possible wedges:** Ship the score as an API first and treat the consumer overlay as proof and distribution rather than revenue. Buyers ranked by real willingness to pay: travel insurers and parametric underwriters, then corporate travel platforms, then OTAs. Consumers won't pay for delay information — the consumer model that works is selling the remedy (automatic rebooking, guaranteed arrival), which the score makes underwritable.
+- **Open questions:** Does the inbound-rotation signal survive at booking horizon, days out, when the tail assignment isn't published yet? If it only works ~6 hours ahead this is a day-of-travel product, not a booking product, which changes the entire business. Also: Google Flights already ships free delay labels and could close the gap; and if travellers don't actually switch flights, the score is trivia.
+- **Next step:** Four-week backtest on one hub against the naive baseline (published route on-time rate), reporting a Brier score and reliability curve. Kill it if the lift isn't material.
+- **Full brief:** [`ideas/flight-delay-predictor.html`](ideas/flight-delay-predictor.html)
+
+---
+
+## 5. Conversational AI Navigation
+
+A navigation app with a fully conversational voice layer on top. You keep the normal visual map and turn-by-turn guidance, but can talk to it in real time while driving — asking about traffic ahead, alternate routes, ETA, what's along the way — and get a genuine back-and-forth rather than rigid prompts.
+
+- **Problem:** Navigation is one of the most common hands-busy, eyes-busy contexts there is, and the interface is still one-directional. The app talks, you tap. Every question a driver actually has mid-trip ("is this jam clearing?", "somewhere to stop that isn't a detour?") requires either pulling over or unsafe screen interaction.
+- **Solution:** A conversational layer over live routing and traffic state, with the latency budget of a real conversation rather than a request-response assistant.
+- **Possible wedges:** Aftermarket and rental fleets rather than a head-to-head consumer maps launch; commercial drivers and delivery fleets where hands-free time savings are directly costed; or an assistant layer licensed into existing nav rather than a standalone map.
+- **Open questions:** The hardest fight on this list. It is a direct attack on parties who already own the map, the traffic data and the dashboard — and the incumbents ship voice assistants of their own. Building credible routing and live traffic from scratch is the real cost, and the conversational layer is the thin, most copyable part. Needs a sharper wedge than "Maps but you can talk to it" before it's worth work.
+
+---
