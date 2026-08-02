@@ -45,7 +45,7 @@ A calibrated probability of delay on every commercial flight on earth, shown bef
 - **Possible wedges:** Ship the score as an API first and treat the consumer overlay as proof and distribution rather than revenue. Buyers ranked by real willingness to pay: travel insurers and parametric underwriters, then corporate travel platforms, then OTAs. Consumers won't pay for delay information — the consumer model that works is selling the remedy (automatic rebooking, guaranteed arrival), which the score makes underwritable.
 - **Open questions:** Does the inbound-rotation signal survive at booking horizon, days out, when the tail assignment isn't published yet? If it only works ~6 hours ahead this is a day-of-travel product, not a booking product, which changes the entire business. Also: Google Flights already ships free delay labels and could close the gap; and if travellers don't actually switch flights, the score is trivia.
 - **Next step:** Four-week backtest on one hub against the naive baseline (published route on-time rate), reporting a Brier score and reliability curve. Kill it if the lift isn't material.
-- **Full brief:** [`ideas/flight-delay-predictor.html`](ideas/flight-delay-predictor.html)
+- **Full brief:** [`ideas/flight-delay-predictor.md`](ideas/flight-delay-predictor.md) — same content as the interactive version at [`ideas/flight-delay-predictor.html`](ideas/flight-delay-predictor.html)
 
 ---
 
