@@ -1,0 +1,959 @@
+<title>Departure Risk — Global Flight Delay Predictor</title>
+
+<style>
+  :root {
+    --ground:  #E4EAEC;
+    --surface: #F6F8F9;
+    --raised:  #FFFFFF;
+    --ink:     #0F1B21;
+    --muted:   #5A6C74;
+    --faint:   #8A9AA1;
+    --rule:    #C4CFD4;
+    --hairline:#D6DEE1;
+    --accent:  #0B6E78;
+    --accent-soft: rgba(11,110,120,.10);
+    --ok:      #1E7A4C;
+    --warn:    #9E6A08;
+    --crit:    #AE3128;
+    --ok-soft:   rgba(30,122,76,.12);
+    --warn-soft: rgba(158,106,8,.14);
+    --crit-soft: rgba(174,49,40,.12);
+    --strip:   #EDF1F2;
+
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: ui-serif, "Iowan Old Style", "Source Serif Pro", Georgia, Cambria, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --measure: 68ch;
+    --pad: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:  #0A1418;
+      --surface: #111F25;
+      --raised:  #16282F;
+      --ink:     #DEE9EC;
+      --muted:   #8298A2;
+      --faint:   #647C86;
+      --rule:    #22383F;
+      --hairline:#1B2E35;
+      --accent:  #41C6D3;
+      --accent-soft: rgba(65,198,211,.12);
+      --ok:      #4BC98A;
+      --warn:    #E8AC42;
+      --crit:    #F26E60;
+      --ok-soft:   rgba(75,201,138,.14);
+      --warn-soft: rgba(232,172,66,.14);
+      --crit-soft: rgba(242,110,96,.13);
+      --strip:   #0E1D23;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:  #0A1418;
+    --surface: #111F25;
+    --raised:  #16282F;
+    --ink:     #DEE9EC;
+    --muted:   #8298A2;
+    --faint:   #647C86;
+    --rule:    #22383F;
+    --hairline:#1B2E35;
+    --accent:  #41C6D3;
+    --accent-soft: rgba(65,198,211,.12);
+    --ok:      #4BC98A;
+    --warn:    #E8AC42;
+    --crit:    #F26E60;
+    --ok-soft:   rgba(75,201,138,.14);
+    --warn-soft: rgba(232,172,66,.14);
+    --crit-soft: rgba(242,110,96,.13);
+    --strip:   #0E1D23;
+  }
+
+  :root[data-theme="light"] {
+    --ground:  #E4EAEC;
+    --surface: #F6F8F9;
+    --raised:  #FFFFFF;
+    --ink:     #0F1B21;
+    --muted:   #5A6C74;
+    --faint:   #8A9AA1;
+    --rule:    #C4CFD4;
+    --hairline:#D6DEE1;
+    --accent:  #0B6E78;
+    --accent-soft: rgba(11,110,120,.10);
+    --ok:      #1E7A4C;
+    --warn:    #9E6A08;
+    --crit:    #AE3128;
+    --ok-soft:   rgba(30,122,76,.12);
+    --warn-soft: rgba(158,106,8,.14);
+    --crit-soft: rgba(174,49,40,.12);
+    --strip:   #EDF1F2;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
+  .col  { max-width: var(--measure); }
+
+  /* ---------- type ---------- */
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4.1rem);
+    line-height: .98;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h2 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: -.01em;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  .lede { font-size: clamp(1.1rem, 2.2vw, 1.28rem); line-height: 1.5; color: var(--ink); }
+  .note { color: var(--muted); font-size: .95rem; }
+  strong { font-weight: 700; }
+  em { font-style: italic; }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- structure ---------- */
+
+  section { padding-block: clamp(3rem, 8vw, 5.5rem); }
+  .stack  { display: flex; flex-direction: column; gap: 1.15rem; }
+  .stack-lg { display: flex; flex-direction: column; gap: 2.25rem; }
+  .stack-sm { display: flex; flex-direction: column; gap: .55rem; }
+
+  .sec-head {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2rem;
+  }
+
+  .banded { background: var(--surface); border-block: 1px solid var(--rule); }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    position: relative;
+  }
+  .masthead-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: .8rem;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .masthead-inner b { color: var(--ink); font-weight: 700; }
+
+  /* ---------- hero ---------- */
+
+  .hero { padding-block: clamp(3rem, 8vw, 5rem) clamp(2rem, 5vw, 3rem); }
+  .hero-grid { display: flex; flex-direction: column; gap: 1.6rem; }
+  .hero h1 { margin-top: .4rem; }
+  .hero .lede { max-width: 60ch; }
+
+  .callsign {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    padding: .3rem .6rem;
+    border-radius: 2px;
+    align-self: flex-start;
+  }
+
+  /* ---------- comparator ---------- */
+
+  .comparator {
+    background: var(--raised);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .cmp-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--strip);
+    font-family: var(--mono);
+    font-size: .66rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .live { display: inline-flex; align-items: center; gap: .4rem; }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--ok-soft);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+  .picker { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
+  .pick {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    padding: .95rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: var(--mono);
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    transition: background .18s ease, color .18s ease;
+  }
+  .pick:last-child { border-right: 0; }
+  .pick:hover { background: var(--strip); }
+  .pick[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .pick-flight { font-size: .95rem; font-weight: 700; letter-spacing: -.01em; }
+  .pick-meta { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+
+  .readout {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+    gap: 0;
+  }
+  @media (max-width: 720px) { .readout { grid-template-columns: 1fr; } }
+
+  .gauge-cell {
+    padding: 1.5rem 1.25rem;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .7rem;
+    text-align: center;
+  }
+  @media (max-width: 720px) { .gauge-cell { border-right: 0; border-bottom: 1px solid var(--rule); } }
+
+  .dial { width: 150px; height: 92px; position: relative; }
+  .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .dial-arc { transition: stroke-dashoffset .75s cubic-bezier(.22,.7,.25,1), stroke .5s ease; }
+  .dial-val {
+    position: absolute;
+    left: 0; right: 0; bottom: 2px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 2.5rem;
+    line-height: 1;
+    letter-spacing: -.05em;
+    font-variant-numeric: tabular-nums;
+    transition: color .4s ease;
+  }
+
+  .grade {
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    padding: .28rem .6rem;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+    transition: color .4s ease, background .4s ease;
+  }
+  .gauge-caption { font-family: var(--sans); font-size: .78rem; color: var(--muted); line-height: 1.4; }
+  .gauge-caption b { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .factors { padding: .35rem 0; min-width: 0; }
+  .factor {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 74px;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .factor:last-child { border-bottom: 0; }
+  .f-label { font-family: var(--mono); font-size: .74rem; letter-spacing: .01em; min-width: 0; }
+  .f-name { font-weight: 700; text-transform: uppercase; letter-spacing: .09em; font-size: .64rem; color: var(--muted); display: block; }
+  .f-detail { color: var(--ink); display: block; margin-top: .12rem; overflow-wrap: anywhere; }
+  .f-bar { position: relative; height: 5px; background: var(--strip); border-radius: 3px; overflow: hidden; }
+  .f-fill {
+    position: absolute; inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 3px;
+    transition: width .7s cubic-bezier(.22,.7,.25,1), background .4s ease;
+  }
+  .f-pts {
+    font-family: var(--mono);
+    font-size: .72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    margin-top: .3rem;
+  }
+  .f-right { display: flex; flex-direction: column; }
+
+  .cmp-foot {
+    border-top: 1px solid var(--rule);
+    background: var(--strip);
+    padding: .8rem 1.1rem;
+    font-family: var(--sans);
+    font-size: .82rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .cmp-foot b { color: var(--ink); }
+
+  /* ---------- strips ---------- */
+
+  .strips { border-top: 1px solid var(--rule); }
+  .strip-row {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0,1fr) minmax(0,1.15fr);
+    gap: 1.25rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--hairline);
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .strip-row { grid-template-columns: 2.6rem minmax(0,1fr); }
+    .strip-row .strip-c { grid-column: 2; margin-top: -.5rem; }
+  }
+  .strip-key {
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--accent);
+    padding-top: .18rem;
+  }
+  .strip-a h3 { margin-bottom: .2rem; }
+  .strip-a .note { font-size: .88rem; }
+  .strip-c { font-family: var(--sans); font-size: .88rem; color: var(--muted); line-height: 1.55; }
+  .strip-c b { color: var(--ink); font-family: var(--mono); font-size: .8rem; }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: .16rem .42rem;
+    border-radius: 2px;
+    margin-right: .3rem;
+    white-space: nowrap;
+  }
+  .tag-ok   { color: var(--ok);   background: var(--ok-soft); }
+  .tag-warn { color: var(--warn); background: var(--warn-soft); }
+  .tag-crit { color: var(--crit); background: var(--crit-soft); }
+  .tag-neut { color: var(--muted); background: var(--strip); border: 1px solid var(--hairline); }
+
+  /* ---------- cards ---------- */
+
+  .cards { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+  .cards-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--raised); padding: 1.3rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+  .card p { font-family: var(--sans); font-size: .88rem; color: var(--muted); line-height: 1.6; }
+  .card-rail { font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+
+  /* ---------- table ---------- */
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--raised); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-family: var(--sans); font-size: .86rem; }
+  th, td { text-align: left; padding: .72rem .9rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th {
+    font-family: var(--mono);
+    font-size: .62rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--strip);
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td b { font-family: var(--mono); font-size: .82rem; }
+  td.who { color: var(--ink); }
+  td { color: var(--muted); }
+
+  /* ---------- kill list ---------- */
+
+  .kill { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+  .kill-item { background: var(--raised); padding: 1.1rem 1.2rem; display: grid; grid-template-columns: minmax(0,1fr); gap: .45rem; }
+  .kill-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+  .kill-item p { font-family: var(--sans); font-size: .88rem; color: var(--muted); line-height: 1.6; }
+  .kill-item p.answer { color: var(--ink); }
+  .kill-item p.answer::before {
+    content: "MITIGATION";
+    font-family: var(--mono);
+    font-size: .58rem;
+    letter-spacing: .16em;
+    color: var(--faint);
+    display: block;
+    margin-bottom: .15rem;
+  }
+
+  /* ---------- metric row ---------- */
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+  .metric { background: var(--raised); padding: 1.1rem 1.15rem; display: flex; flex-direction: column; gap: .3rem; }
+  .metric-val { font-family: var(--mono); font-weight: 700; font-size: 1.5rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .metric-name { font-family: var(--mono); font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+  .metric-note { font-family: var(--sans); font-size: .78rem; color: var(--muted); line-height: 1.45; }
+
+  /* ---------- closer ---------- */
+
+  .closer { border-top: 1px solid var(--rule); background: var(--surface); }
+  .ask { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+  .ask-row { background: var(--raised); padding: .95rem 1.15rem; display: grid; grid-template-columns: 8.5rem minmax(0,1fr); gap: 1rem; align-items: baseline; }
+  @media (max-width: 560px) { .ask-row { grid-template-columns: 1fr; gap: .25rem; } }
+  .ask-k { font-family: var(--mono); font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+  .ask-v { font-family: var(--sans); font-size: .89rem; line-height: 1.55; }
+
+  footer { border-top: 1px solid var(--rule); padding-block: 1.5rem 2.5rem; }
+  .foot-line {
+    font-family: var(--mono);
+    font-size: .64rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+    justify-content: space-between;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <span>Startup Ideas &nbsp;/&nbsp; <b>Idea 01</b></span>
+    <span>Lucas &nbsp;·&nbsp; Stack'n Finance</span>
+    <span>Concept brief &nbsp;·&nbsp; <span class="num">02 Aug 2026</span></span>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div class="stack">
+      <span class="callsign">Global Flight Delay Predictor</span>
+      <h1>Every flight search sells you price and time. Neither one tells you if you'll get there.</h1>
+      <p class="lede">A schedule is a promise, not a forecast. The idea is to price the promise — a calibrated probability of delay on every commercial flight on earth, shown before you book, next to the fare.</p>
+    </div>
+
+    <div class="comparator">
+      <div class="cmp-head">
+        <span>Same route &nbsp;·&nbsp; Same day &nbsp;·&nbsp; Same airline &nbsp;·&nbsp; $5 apart</span>
+        <span class="live"><span class="live-dot"></span>Illustrative model output</span>
+      </div>
+
+      <div class="picker" role="group" aria-label="Choose a flight to score">
+        <button class="pick" id="pick-a" type="button" aria-pressed="true" data-flight="a">
+          <span class="pick-flight">UA&nbsp;611 &nbsp;EWR&thinsp;→&thinsp;ORD</span>
+          <span class="pick-meta">Dep 06:15 &nbsp;·&nbsp; $214</span>
+        </button>
+        <button class="pick" id="pick-b" type="button" aria-pressed="false" data-flight="b">
+          <span class="pick-flight">UA&nbsp;1523 &nbsp;EWR&thinsp;→&thinsp;ORD</span>
+          <span class="pick-meta">Dep 18:40 &nbsp;·&nbsp; $209</span>
+        </button>
+      </div>
+
+      <div class="readout">
+        <div class="gauge-cell">
+          <div class="dial">
+            <svg viewBox="0 0 150 92" aria-hidden="true">
+              <path d="M 16 84 A 59 59 0 0 1 134 84" fill="none" stroke="var(--strip)" stroke-width="10" stroke-linecap="round"></path>
+              <path id="arc" class="dial-arc" d="M 16 84 A 59 59 0 0 1 134 84" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round" stroke-dasharray="185.4" stroke-dashoffset="185.4"></path>
+            </svg>
+            <div class="dial-val num" id="score">12</div>
+          </div>
+          <span class="grade" id="grade">Low risk</span>
+          <p class="gauge-caption"><b id="prob">9%</b> chance of a <b>30+&nbsp;min</b> delay<br><b id="p90">+14 min</b> at the 90th percentile</p>
+        </div>
+
+        <div class="factors" id="factors" aria-live="polite"></div>
+      </div>
+
+      <p class="cmp-foot" id="verdict"></p>
+    </div>
+  </div>
+</div>
+
+<section class="banded">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The gap</span>
+      <h2>Delay risk is the one variable in travel that nobody prices at the moment of decision</h2>
+    </div>
+    <div class="col stack">
+      <p>Flight search has spent twenty years optimising two numbers: fare and elapsed time. Both are stated with false precision. A 06:15 departure and an 18:40 departure on the same aircraft type, same carrier, same city pair are presented as equivalent products separated only by convenience — when in reality one of them is structurally two to five times more likely to strand you.</p>
+      <p>The information to know the difference exists. It is simply never assembled at the moment a traveller is choosing, because the parties who hold it — carriers, airports, the FAA, the aggregators — have no commercial reason to show a customer that the flight they are about to buy is a bad bet.</p>
+      <p class="note">That asymmetry is the whole opportunity. It is also the whole difficulty: the incumbent distribution channels are structurally hostile to the product.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The insight worth building on</span>
+      <h2>The strongest predictor of your delay isn't weather. It's where your aircraft is right now.</h2>
+    </div>
+    <div class="col stack">
+      <p>Commercial aircraft fly four to six legs a day in a rotation. Your 18:40 departure is somebody else's 06:00 departure four flights earlier. Delay accumulates down that chain: a 25-minute slip in the morning is rarely recovered, it is <em>inherited</em>, and by the evening bank the aircraft is an hour behind with a crew approaching duty limits.</p>
+      <p>This is why the first departure of the day is the safest seat in commercial aviation, and why it has almost nothing to do with the weather forecast for your departure time. The aircraft that flies your evening leg is already in trouble at lunchtime — and that fact is observable, in public ADS-B data, hours before the airline posts a delay.</p>
+      <p><strong>The product is that observation, made legible and made early.</strong> Not "this route is often delayed" — a retrospective average anyone can compute — but "the specific airframe assigned to your flight is currently 38 minutes behind in Houston, and the recovery window at Newark closes at 17:20."</p>
+    </div>
+  </div>
+</section>
+
+<section class="banded">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Model composition</span>
+      <h2>What the score is actually made of</h2>
+      <p class="note col">Ordered by signal strength, not by how impressive they sound. The first two carry most of the model; the rest are corrections.</p>
+    </div>
+    <div class="strips">
+      <div class="strip-row">
+        <span class="strip-key">01</span>
+        <div class="strip-a">
+          <h3>Inbound rotation state</h3>
+          <p class="note">Where the assigned airframe is now, how far behind it is, and how much slack remains in its schedule before your leg.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-ok">Strong</span> ADS-B feeds and public position data. Refreshes continuously; becomes sharply predictive ~6 hours out. <b>Free-to-cheap.</b></div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">02</span>
+        <div class="strip-a">
+          <h3>Airport congestion at scheduled departure</h3>
+          <p class="note">Departures scheduled in your slot band versus the field's demonstrated throughput in the prevailing runway configuration.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-ok">Strong</span> Published schedules plus historic throughput. The evening bank at a constrained hub is a queue, not a schedule. <b>Cheap.</b></div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">03</span>
+        <div class="strip-a">
+          <h3>Convective &amp; ceiling risk in the arrival window</h3>
+          <p class="note">Thunderstorm probability and low-visibility risk at origin and destination during the operating window — not the daily forecast.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-warn">Medium</span> Strong in summer at convective hubs, weak most other days. Useful mostly 0–36 hours out. <b>Cheap.</b></div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">04</span>
+        <div class="strip-a">
+          <h3>Carrier performance on this route, this slot</h3>
+          <p class="note">On-time record narrowed to the specific carrier, city pair and time band, not the airline's headline number.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-warn">Medium</span> Historical on-time data. Reliable but slow-moving — it is a prior, not a signal. <b>Cheap to licensed.</b></div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">05</span>
+        <div class="strip-a">
+          <h3>Airframe maintenance signature</h3>
+          <p class="note">Recent cancellation and long-delay rate for the specific tail number and type over a trailing window.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-crit">Weak, high-variance</span> Small samples per tail. Real for a handful of aircraft, noise for most. Include, weight low, watch for spurious fit. <b>Cheap.</b></div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">06</span>
+        <div class="strip-a">
+          <h3>Downstream exposure</h3>
+          <p class="note">Last-flight-of-day status, curfew limits, crew duty-time headroom, and whether a misconnect leaves you overnight.</p>
+        </div>
+        <div class="strip-c"><span class="tag tag-neut">Modifier</span> Doesn't change delay probability much — changes the <em>cost</em> of the delay enormously. This is what travellers actually care about. <b>Free.</b></div>
+      </div>
+    </div>
+    <div class="col stack" style="margin-top:2rem">
+      <p class="note">A deliberate omission: no scraping of carrier crew or maintenance systems. Everything above is derivable from public position data, published schedules, weather, and licensed historical on-time records — which keeps the data supply chain defensible and the legal exposure boring.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Product surfaces</span>
+      <h2>Three things to build, in this order</h2>
+    </div>
+    <div class="cards cards-3">
+      <div class="card">
+        <span class="card-rail">First</span>
+        <h3>The score, as an API</h3>
+        <p>One endpoint: flight number and date in, calibrated risk distribution out. Everything else is a client of this. Building the consumer app first is the standard mistake — it makes you a media property with a model attached, rather than a model with distribution.</p>
+      </div>
+      <div class="card">
+        <span class="card-rail">Second</span>
+        <h3>The overlay</h3>
+        <p>A browser extension and mobile app that injects the score directly into Google Flights, Kayak and airline booking pages. This exists to build the calibration record in public and to prove travellers change their choice — not to be the business.</p>
+      </div>
+      <div class="card">
+        <span class="card-rail">Third</span>
+        <h3>Risk-priced products</h3>
+        <p>Once the score is calibrated, it prices things: delay insurance, guaranteed-arrival fares, automatic rebooking triggered before the airline announces. The score stops being information and starts being an underwriting input.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banded">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Business model</span>
+      <h2>Who pays — ranked by how much I believe it</h2>
+      <p class="note col">The honest answer is that travellers won't pay for this, and the idea only works if you accept that early.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Buyer</th><th>What they buy</th><th>Why they pay</th><th>Read</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="who"><b>Travel insurers &amp; parametric underwriters</b></td>
+            <td>Per-flight risk pricing at quote time</td>
+            <td>They are already writing delay cover and pricing it coarsely. A better prior is directly worth margin — the clearest willingness to pay in the whole space.</td>
+            <td><span class="tag tag-ok">Strongest</span></td>
+          </tr>
+          <tr>
+            <td class="who"><b>Corporate travel platforms</b></td>
+            <td>Risk scores inside the booking policy engine</td>
+            <td>A missed client meeting costs the company far more than the fare difference. They can mandate the safer flight — the score becomes a policy rule, not a suggestion.</td>
+            <td><span class="tag tag-ok">Strong</span></td>
+          </tr>
+          <tr>
+            <td class="who"><b>OTAs &amp; metasearch</b></td>
+            <td>A trust badge and a ranking signal</td>
+            <td>Differentiation on something other than price. But they may fear surfacing risk suppresses conversion, and the largest players will build it internally once it matters.</td>
+            <td><span class="tag tag-warn">Real but fragile</span></td>
+          </tr>
+          <tr>
+            <td class="who"><b>Consumers, directly</b></td>
+            <td>A subscription or per-trip fee</td>
+            <td>People book flights a handful of times a year and forget the pain in between. Low frequency, low recall, near-zero willingness to pay for information alone.</td>
+            <td><span class="tag tag-crit">Weakest</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col stack" style="margin-top:1.75rem">
+      <p>The consumer product still gets built — it just isn't the revenue line. It is the proof, the distribution, and the reason an underwriter takes the call. Free tool, paid API.</p>
+      <p class="note">The one consumer model that does work is not selling information at all: selling the <em>remedy</em>. Charge $18 on a flight the model scores high-risk, and if it slips past a threshold, rebook the traveller automatically and eat the cost. That is a product with a price, and the score is what makes it underwritable.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The landscape</span>
+      <h2>This ground is occupied. Here's who's on it.</h2>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Who</th><th>What they already do</th><th>What they don't</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="who"><b>Google Flights</b></td>
+            <td>Flags routinely-delayed flights inline at search, free, at enormous scale</td>
+            <td>Coarse historical labels rather than a live, aircraft-specific probability — and no incentive to make delay risk a first-class sort dimension</td>
+          </tr>
+          <tr>
+            <td class="who"><b>FlightAware / Cirium</b></td>
+            <td>Predictive arrival estimates and deep aviation data, sold to operators</td>
+            <td>Aimed at operations and industry, not at a traveller at the point of booking</td>
+          </tr>
+          <tr>
+            <td class="who"><b>Hopper</b></td>
+            <td>Consumer prediction plus paid disruption products, with real distribution</td>
+            <td>Prediction serves their own booking funnel; it isn't a neutral score anyone else can consume</td>
+          </tr>
+          <tr>
+            <td class="who"><b>Insurers &amp; claims services</b></td>
+            <td>Pay out after a delay; automate compensation claims</td>
+            <td>Everything they do happens after the loss. Nothing helps you avoid it at booking</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col stack" style="margin-top:1.75rem">
+      <p><strong>The seam:</strong> everyone credible is either operator-facing or captive to their own booking funnel. Nobody sells a neutral, calibrated, per-flight risk number that any party can embed — and nobody publishes their calibration where a buyer can audit it. That combination is the position worth taking.</p>
+    </div>
+  </div>
+</section>
+
+<section class="banded">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Pre-mortem</span>
+      <h2>What kills this</h2>
+    </div>
+    <div class="kill">
+      <div class="kill-item">
+        <div class="kill-head"><h3>Google closes the gap for free</h3><span class="tag tag-crit">Existential</span></div>
+        <p>They already show delay hints. If they upgrade to live aircraft-aware probability, the consumer product is dead overnight and the API loses its shop window.</p>
+        <p class="answer">Don't compete on the consumer surface. Own the calibration record and the underwriting relationships — Google will not sell a risk score to an insurer's pricing engine.</p>
+      </div>
+      <div class="kill-item">
+        <div class="kill-head"><h3>The prediction changes no decision</h3><span class="tag tag-crit">Existential</span></div>
+        <p>Most travellers are constrained by schedule, price and loyalty. Being told the 18:40 is risky may not stop anyone booking the 18:40, in which case the score is trivia.</p>
+        <p class="answer">Measure decision-change rate from week one. If it's low, pivot immediately from advice to remedy — insurance and rebooking, which pay off whether or not the traveller changes their mind.</p>
+      </div>
+      <div class="kill-item">
+        <div class="kill-head"><h3>Data licensing eats the margin</h3><span class="tag tag-warn">Serious</span></div>
+        <p>Public feeds carry you a long way, but comprehensive global schedule and historical on-time coverage is commercially licensed, and pricing scales with the very coverage that makes the product credible.</p>
+        <p class="answer">Prove the model on a narrow, public-data-rich market first. Only buy global coverage against signed demand — never in advance of it.</p>
+      </div>
+      <div class="kill-item">
+        <div class="kill-head"><h3>You are visibly wrong in public</h3><span class="tag tag-warn">Serious</span></div>
+        <p>A confident low-risk score on a flight that cancels is the screenshot that travels. Probabilistic products are judged on their loudest individual failure.</p>
+        <p class="answer">Never show a binary verdict. Publish probabilities with intervals, and make the public calibration scoreboard the brand — being well-calibrated is a defensible claim; being right every time isn't.</p>
+      </div>
+      <div class="kill-item">
+        <div class="kill-head"><h3>Airlines withdraw cooperation</h3><span class="tag tag-neut">Manageable</span></div>
+        <p>A product whose whole premise is "this carrier's evening bank is unreliable" is not a natural partner for that carrier.</p>
+        <p class="answer">Stay on public and licensed data so no carrier holds a switch you depend on. Frame output around flights, never league tables of airlines.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The 30-day proof</span>
+      <h2>Before writing any product, answer one question</h2>
+      <p class="note col">Can a model built only from public data beat the naive baseline — the carrier's own published on-time rate for that route — by a margin large enough that someone pricing risk would pay for it?</p>
+    </div>
+    <div class="strips">
+      <div class="strip-row">
+        <span class="strip-key">W1</span>
+        <div class="strip-a"><h3>Assemble one market</h3><p class="note">Pick a constrained hub with rich public data and real congestion. Pull historical on-time records and archived position data for a full season.</p></div>
+        <div class="strip-c">Deliverable: a labelled dataset of legs with the inbound rotation state reconstructed as it would have been visible <b>6h before departure</b>.</div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">W2</span>
+        <div class="strip-a"><h3>Backtest against the naive baseline</h3><p class="note">Gradient-boosted model on the six factor families. Compare against route-level historical on-time rate.</p></div>
+        <div class="strip-c">Deliverable: <b>Brier score</b> and a reliability curve, both against baseline. If the lift is marginal, the idea is over — cheaply, in two weeks.</div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">W3</span>
+        <div class="strip-a"><h3>Ship the overlay to 100 travellers</h3><p class="note">Extension that injects the score into a search page. Instrument which flight they were looking at, and which they booked.</p></div>
+        <div class="strip-c">Deliverable: <b>decision-change rate</b> — the single number that determines whether this is an information business or an insurance business.</div>
+      </div>
+      <div class="strip-row">
+        <span class="strip-key">W4</span>
+        <div class="strip-a"><h3>Take the calibration curve to two underwriters</h3><p class="note">Don't pitch a product. Show the reliability curve and ask what it would have to look like to be worth paying for.</p></div>
+        <div class="strip-c">Deliverable: a stated price, a stated accuracy bar, or a clear no. Any of the three is worth more than another month of building.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banded">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Scoreboard</span>
+      <h2>Metrics that decide this, and the ones that don't</h2>
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric-val" style="color:var(--ok)">Brier</span>
+        <span class="metric-name">Calibration</span>
+        <span class="metric-note">When you say 30%, does it happen 30% of the time? The only number an underwriter cares about.</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val" style="color:var(--ok)">Δ vs base</span>
+        <span class="metric-name">Lift over naive</span>
+        <span class="metric-note">Beating the published route on-time rate is the entire technical claim. Report it or you're guessing.</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val" style="color:var(--ok)">Switch %</span>
+        <span class="metric-name">Decision change</span>
+        <span class="metric-note">Share of users who book a different flight after seeing the score. Determines which business you're in.</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val" style="color:var(--crit)">MAU</span>
+        <span class="metric-name">Vanity</span>
+        <span class="metric-note">Travellers book a few times a year. Monthly actives will look terrible and mean nothing. Ignore it.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closer">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Where this stands</span>
+      <h2>The call</h2>
+    </div>
+    <div class="col stack" style="margin-bottom:2rem">
+      <p>Worth two weeks, not two quarters. The backtest is cheap and genuinely decisive: either public rotation data beats the naive baseline by a real margin, or it doesn't. Almost every other question — distribution, pricing, competition — is unanswerable and irrelevant until that one is settled.</p>
+      <p>The reframe I'd keep from writing this: <strong>this is not a travel app, it's an underwriting input with a consumer front end.</strong> Idea 2 in the doc — conversational navigation — is a harder, more crowded fight against parties who already own the map. This one has a narrow, testable technical claim at its centre, which is the better property to have.</p>
+    </div>
+    <div class="ask">
+      <div class="ask-row"><span class="ask-k">Verdict</span><span class="ask-v">Run the backtest. Decide on evidence in four weeks.</span></div>
+      <div class="ask-row"><span class="ask-k">Kill criterion</span><span class="ask-v">If the model doesn't beat published route on-time rates by a margin an underwriter calls material, stop.</span></div>
+      <div class="ask-row"><span class="ask-k">First hire</span><span class="ask-v">Nobody. This is one person, one season of data, and four weeks.</span></div>
+      <div class="ask-row"><span class="ask-k">Open question</span><span class="ask-v">Does the inbound-rotation signal survive at booking horizon — days out, when the tail assignment isn't published yet? If it only works 6 hours ahead, this is a day-of-travel product, not a booking product. That changes everything downstream.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-line">
+    <span>Departure Risk &nbsp;·&nbsp; Concept brief</span>
+    <span>Source: Startup Ideas, Idea 1</span>
+    <span>Figures in the comparator are illustrative</span>
+  </div>
+</footer>
+
+<script>
+  const FLIGHTS = {
+    a: {
+      score: 12, prob: "9%", p90: "+14 min", grade: "Low risk", tone: "ok",
+      verdict: "<b>The 06:15 is the safer bet by a wide margin</b> — and it is $5 more expensive. The aircraft slept at Newark, so it starts the day with no inherited delay, and it departs before the field is saturated. Nothing in a conventional flight search communicates any of this.",
+      factors: [
+        ["Inbound rotation", "Airframe overnighted at EWR — no inherited delay", 2, 8],
+        ["Airport congestion", "06:15 pre-bank — 22% of peak departure demand", 3, 12],
+        ["Convective risk", "No thunderstorm activity forecast in window", 1, 4],
+        ["Carrier record, this slot", "84% on time on this route in this time band", 3, 12],
+        ["Airframe signature", "2 significant delays in trailing 41 legs", 2, 8],
+        ["Downstream exposure", "Four later options if this leg fails", 1, 4]
+      ]
+    },
+    b: {
+      score: 71, prob: "54%", p90: "+2 h 05", grade: "High risk", tone: "crit",
+      verdict: "<b>Same airline, same aircraft type, twelve hours later, and it is a materially different product.</b> Most of that risk was observable at lunchtime — the assigned airframe was already behind in Houston. The traveller sees only a $5 saving.",
+      factors: [
+        ["Inbound rotation", "Tail is at IAH, departed 38 min late — slack exhausted", 26, 100],
+        ["Convective risk", "61% thunderstorm probability at ORD, 19:00–21:00", 15, 58],
+        ["Airport congestion", "18:40 evening bank — 96% of demonstrated throughput", 14, 54],
+        ["Carrier record, this slot", "58% on time on this route in this time band", 8, 31],
+        ["Airframe signature", "9 significant delays in trailing 38 legs", 5, 19],
+        ["Downstream exposure", "Last EWR–ORD departure — misconnect means overnight", 3, 12]
+      ]
+    }
+  };
+
+  const ARC = 185.4;
+  const el = id => document.getElementById(id);
+  const arc = el("arc"), scoreEl = el("score"), gradeEl = el("grade"),
+        probEl = el("prob"), p90El = el("p90"),
+        factorsEl = el("factors"), verdictEl = el("verdict");
+
+  const toneVar = tone => tone === "ok" ? "var(--ok)" : tone === "warn" ? "var(--warn)" : "var(--crit)";
+  const toneSoft = tone => tone === "ok" ? "var(--ok-soft)" : tone === "warn" ? "var(--warn-soft)" : "var(--crit-soft)";
+  const barTone = pct => pct >= 50 ? "var(--crit)" : pct >= 25 ? "var(--warn)" : "var(--ok)";
+
+  function render(key) {
+    const f = FLIGHTS[key];
+    const colour = toneVar(f.tone);
+
+    arc.style.stroke = colour;
+    arc.style.strokeDashoffset = ARC - (ARC * f.score / 100);
+    scoreEl.textContent = f.score;
+    scoreEl.style.color = colour;
+    gradeEl.textContent = f.grade;
+    gradeEl.style.color = colour;
+    gradeEl.style.background = toneSoft(f.tone);
+    probEl.textContent = f.prob;
+    p90El.textContent = f.p90;
+    verdictEl.innerHTML = f.verdict;
+
+    factorsEl.innerHTML = f.factors.map(([name, detail, pts]) => `
+      <div class="factor">
+        <span class="f-label"><span class="f-name">${name}</span><span class="f-detail">${detail}</span></span>
+        <span class="f-right">
+          <span class="f-bar"><span class="f-fill" data-pct="0"></span></span>
+          <span class="f-pts">+${pts}</span>
+        </span>
+      </div>`).join("");
+
+    const fills = factorsEl.querySelectorAll(".f-fill");
+    f.factors.forEach(([, , , pct], i) => {
+      const fill = fills[i];
+      fill.style.background = barTone(pct);
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + "%"; }));
+    });
+
+    document.querySelectorAll(".pick").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.flight === key));
+    });
+  }
+
+  document.querySelectorAll(".pick").forEach(btn => {
+    btn.addEventListener("click", () => render(btn.dataset.flight));
+  });
+
+  render("a");
+</script>
