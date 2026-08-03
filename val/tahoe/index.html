@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Should You Buy a House in Tahoe? | An Honest Analysis</title>
+  <meta name="description" content="A skeptical, source-checked analysis of whether a $1–3M non-lakefront Lake Tahoe house is a good investment in August 2026 — carry costs, the insurance crisis, fire risk, the AI wealth thesis, and what the alternatives actually return.">
+  <link rel="canonical" href="https://10xperps.xyz/val/tahoe/">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Should You Buy a House in Tahoe?">
+  <meta property="og:description" content="An honest, source-checked answer: no — and here's the arithmetic that decides it.">
+  <meta property="og:url" content="https://10xperps.xyz/val/tahoe/">
+  <meta property="og:site_name" content="10X">
+
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --bg:#050505;--panel:#101010;--panel2:#151515;
+      --line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.16);
+      --text:#fff;--muted:rgba(255,255,255,.66);--soft:rgba(255,255,255,.48);
+      --green:#b8ff00;--green2:#42f56f;--red:#ff7878;--amber:#ffc15d;--cyan:#5ad9ff
+    }
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at 80% 4%,rgba(184,255,0,.12),transparent 26%),
+        radial-gradient(circle at 5% 18%,rgba(90,217,255,.08),transparent 24%),
+        radial-gradient(circle at 95% 58%,rgba(255,120,120,.06),transparent 26%),
+        var(--bg);
+      color:var(--text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.55;-webkit-font-smoothing:antialiased
+    }
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    nav{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.85);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1040px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{color:#fff;font-weight:950;font-size:1.12rem;letter-spacing:-.05em}
+    .brand span{color:var(--green)}
+    .nav-links{display:flex;align-items:center;gap:18px}
+    .nav-links a{color:rgba(255,255,255,.68);font-weight:750;font-size:.9rem}
+
+    main{max-width:1040px;margin:0 auto;padding:56px 24px 90px}
+
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:.74rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 18px rgba(184,255,0,.7)}
+
+    h1{font-size:clamp(2.3rem,5.8vw,4.4rem);line-height:.96;letter-spacing:-.055em;margin:20px 0 20px;font-weight:900}
+    h1 em{font-style:normal;color:var(--green)}
+    .lead{font-size:1.15rem;color:rgba(255,255,255,.85);max-width:760px;margin:0}
+    .lead + .lead{margin-top:14px}
+
+    h2{font-size:clamp(1.5rem,3vw,2.15rem);letter-spacing:-.05em;line-height:1.08;margin:0 0 12px;font-weight:900}
+    h3{font-size:1.04rem;margin:0 0 8px;color:#fff;letter-spacing:-.02em;font-weight:850}
+    p{color:var(--muted);font-size:1rem;margin:0;max-width:800px}
+    p + p{margin-top:13px}
+    section{margin-top:60px;scroll-margin-top:78px}
+    .kicker-line{width:44px;height:3px;background:var(--green);border-radius:3px;margin-bottom:16px}
+    .h2-kicker{color:var(--soft);font-size:.72rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:11px}
+
+    /* verdict */
+    .verdict{background:linear-gradient(150deg,rgba(255,120,120,.12),rgba(255,255,255,.025));border:1px solid rgba(255,120,120,.3);border-radius:16px;padding:26px;margin-top:32px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+    .verdict .card-title{font-size:.72rem;color:var(--soft);letter-spacing:.18em;text-transform:uppercase;font-weight:900;margin-bottom:14px}
+    .verdict .big{font-size:1.28rem;color:#fff;font-weight:800;letter-spacing:-.03em;line-height:1.4}
+    .verdict .big b{color:var(--red)}
+    .verdict p{margin-top:14px;color:rgba(255,255,255,.78)}
+    .ratings{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+    .rating{flex:1 1 200px;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:11px;padding:15px 17px}
+    .rating .n{font-size:1.7rem;font-weight:950;letter-spacing:-.04em;line-height:1}
+    .rating.inv .n{color:var(--red)}
+    .rating.con .n{color:var(--green)}
+    .rating .l{font-size:.78rem;color:var(--soft);text-transform:uppercase;letter-spacing:.13em;font-weight:800;margin-top:7px}
+
+    .toc{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+    .toc a{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;color:#fff;background:rgba(255,255,255,.04);font-weight:750;font-size:.85rem}
+    .toc a:hover{background:rgba(184,255,0,.12);border-color:rgba(184,255,0,.35);text-decoration:none}
+
+    /* tables */
+    .tw{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+    table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem}
+    th{background:rgba(184,255,0,.09);color:#fff;text-align:left;font-weight:850;padding:13px 16px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+    td{padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--muted);vertical-align:top}
+    tr:last-child td{border-bottom:none}
+    td strong,td b{color:#fff}
+    td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th.num{text-align:right}
+    tr.hi td{background:rgba(184,255,0,.07)}
+    tr.lo td{background:rgba(255,120,120,.06)}
+    .tnote{color:var(--soft);font-size:.87rem;margin-top:10px;font-style:italic}
+
+    .callout{background:linear-gradient(150deg,rgba(184,255,0,.1),rgba(255,255,255,.02));border:1px solid rgba(184,255,0,.28);border-radius:14px;padding:22px;margin-top:22px}
+    .callout p{color:rgba(255,255,255,.9);font-size:1.03rem;letter-spacing:-.012em}
+    .callout p strong{color:var(--green)}
+    .callout.warn{background:linear-gradient(150deg,rgba(255,120,120,.1),rgba(255,255,255,.02));border-color:rgba(255,120,120,.3)}
+    .callout.warn p strong{color:var(--red)}
+
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px}
+    .card p{font-size:.94rem}
+    .card .tag{display:block;font-size:.7rem;color:var(--green);text-transform:uppercase;letter-spacing:.15em;margin-bottom:10px;font-weight:900}
+
+    .numlist{display:grid;gap:13px;margin-top:20px;padding:0;list-style:none;counter-reset:nl}
+    .numlist li{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:11px;padding:17px 20px;position:relative}
+    .numlist li:before{counter-increment:nl;content:counter(nl);position:absolute;top:12px;right:16px;font-size:1.7rem;font-weight:950;color:rgba(184,255,0,.15);line-height:1}
+    .numlist.bear li{border-left-color:var(--red)}
+    .numlist.bear li:before{color:rgba(255,120,120,.18)}
+    .numlist li b{color:#fff;display:block;margin-bottom:6px;font-size:1rem}
+    .numlist li span{color:var(--muted);font-size:.96rem;display:block}
+
+    .conflict{background:rgba(255,193,93,.07);border:1px solid rgba(255,193,93,.28);border-radius:11px;padding:17px 19px;margin-top:13px}
+    .conflict b{color:var(--amber);display:block;margin-bottom:6px;font-size:.95rem}
+    .conflict p{font-size:.94rem}
+
+    code{background:#181818;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:#e9ffb0;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+    .srcs{columns:2;column-gap:26px;margin-top:20px}
+    .srcs a{display:block;break-inside:avoid;color:var(--muted);font-size:.88rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .srcs a:hover{color:var(--green)}
+
+    footer{border-top:1px solid var(--line);padding:32px 24px 44px;color:var(--soft);text-align:center;font-size:.88rem;margin-top:70px}
+    .disclaimer{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:19px;margin-top:34px}
+    .disclaimer p{font-size:.92rem;font-style:italic;color:var(--soft)}
+
+    @media(max-width:860px){
+      .cards,.srcs{grid-template-columns:1fr;columns:1}
+      main{padding-top:40px}
+      h1{font-size:2.4rem}
+      .nav-links a:first-child{display:none}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="/val/">10<span>X</span></a>
+      <div class="nav-links">
+        <a href="#carry">The carry</a>
+        <a href="#math">The math</a>
+        <a href="#verdict">Verdict</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <header>
+      <div class="eyebrow"><span class="dot"></span> Investment analysis · August 2026 · ~35 sources</div>
+      <h1>Should you buy a house in Tahoe? <em>An honest answer.</em></h1>
+      <p class="lead">The question: is a <strong style="color:#fff">$1–3M non-lakefront Lake Tahoe house</strong> a quality investment right now — and would it beat the S&amp;P 500?</p>
+      <p class="lead">Mom — you're the most usefully skeptical person I know, so I'm sending you this one. It's written the way you'd want a result written: assumptions stated, arithmetic shown, and the places where the data is unreliable flagged rather than smoothed over.</p>
+
+      <div class="verdict" id="verdict-top">
+        <div class="card-title">The finding</div>
+        <p class="big"><b>No — not as an investment</b>, and no, I wouldn't expect it to beat the S&amp;P 500. But that's the less interesting half of the answer, because the S&amp;P is <em>itself</em> priced for weak returns. The real benchmark is a tax-free municipal bond fund — and Tahoe loses that comparison badly.</p>
+        <p>As a place your family actually uses for twenty years, it's a perfectly good decision. Just not an investment one. Those are two different purchases and the confusion between them is where the money goes.</p>
+        <div class="ratings">
+          <div class="rating inv"><div class="n">4 / 10</div><div class="l">As an investment</div></div>
+          <div class="rating con"><div class="n">7 / 10</div><div class="l">As consumption</div></div>
+        </div>
+      </div>
+
+      <div class="toc">
+        <a href="#carry">The carry</a>
+        <a href="#insurance">Insurance</a>
+        <a href="#fire">Fire risk</a>
+        <a href="#ai">The AI thesis</a>
+        <a href="#rental">Rental income</a>
+        <a href="#climate">Climate</a>
+        <a href="#math">The math</a>
+        <a href="#bull">Bull case</a>
+        <a href="#qa">Data quality</a>
+        <a href="#alts">Alternatives</a>
+        <a href="#rules">If you buy anyway</a>
+      </div>
+    </header>
+
+    <!-- SNAPSHOT -->
+    <section id="snapshot">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 1 — The state of the sample</div>
+      <h2>Where the market actually is</h2>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr class="lo"><td>South Lake Tahoe average home value</td><td><strong>$666,661 — down 0.9% year over year</strong></td></tr>
+            <tr><td>North Lake Tahoe median</td><td>~$1.1M, up 4.2%</td></tr>
+            <tr><td>Truckee median (Q1 2026)</td><td>$1.35M — on just <strong>53 single-family sales all quarter</strong></td></tr>
+            <tr class="lo"><td>Incline Village inventory</td><td>140 listings, <strong>7.6 months supply — listings more than doubled YoY</strong></td></tr>
+            <tr><td>Days on market</td><td>73–106 days</td></tr>
+            <tr><td>30-year jumbo mortgage</td><td><strong>6.81%</strong></td></tr>
+            <tr><td>Fed funds target</td><td>3.50–3.75% — cuts pushed to 2027–28, <strong>hikes now on the table</strong></td></tr>
+            <tr class="lo"><td>S&amp;P 500 Shiller CAPE</td><td><strong>41.29</strong> — a level seen only in 1999–2000</td></tr>
+            <tr><td>California muni yield (tax-free)</td><td>~3.2–3.7%</td></tr>
+            <tr class="lo"><td>US national home prices</td><td>+1.1% nominal, <strong>−1.4% real — 12th straight month of real decline</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">Note the transaction counts. Truckee: 53 sales in a quarter. North Shore: 15. West Shore: 21. This is a market with a sample size, not a market with a price.</p>
+    </section>
+
+    <!-- CARRY -->
+    <section id="carry">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 2 — The controlling variable</div>
+      <h2>The carry is where this dies</h2>
+      <p>Everything else on this page is commentary. This table is the result. A $2M non-lakefront house, California side, forested lot, bought with cash:</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Cost</th><th class="num">Per year</th><th>Basis</th></tr></thead>
+          <tbody>
+            <tr><td>Property tax (~1.05%)</td><td class="num">$21,000</td><td>Placer 1.0–1.1%, El Dorado 1.05–1.15%</td></tr>
+            <tr><td>Insurance</td><td class="num">$13,000</td><td>Range $8,000–$18,000 for a $2M forested second home</td></tr>
+            <tr><td>Maintenance</td><td class="num">$24,000</td><td>1% baseline + snow removal $4–8K + exteriors 20–30% costlier at altitude</td></tr>
+            <tr><td>Utilities</td><td class="num">$5,000</td><td>Heating Nov–Apr even when nobody is there</td></tr>
+            <tr><td>HOA / amenity (blended)</td><td class="num">$2,000</td><td></td></tr>
+            <tr><td>Caretaking / absentee management</td><td class="num">$3,000</td><td>$200–500/month seasonal</td></tr>
+            <tr class="lo"><td><strong>Total</strong></td><td class="num"><strong>$68,000</strong></td><td><strong>≈ 3.4% of value, every single year</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <p><strong>That 3.4% is the hurdle rate.</strong> The house must appreciate 3.4% a year before you have earned one dollar — and that's before the ~7% round-trip cost of buying and selling. A negative-carry asset is one that charges you rent for the privilege of owning it.</p>
+      </div>
+
+      <p style="margin-top:18px"><strong style="color:#fff">And leverage makes it worse, not better.</strong> A jumbo mortgage at 6.81% costs more than any plausible appreciation rate. Borrowing to hold a negatively-carrying asset amplifies the loss. There is no positive-carry version of this trade at current rates — which is exactly why cash buyers now dominate the second-home market.</p>
+    </section>
+
+    <!-- INSURANCE -->
+    <section id="insurance">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 3 — The systematic error</div>
+      <h2>Insurance isn't a line item. It's a trend.</h2>
+      <p>This is the part I'd flag hardest, because it's the one that's still moving. California is repricing every wildland-urban-interface property in the state, and the process is nowhere near finished.</p>
+
+      <div class="cards">
+        <div class="card"><span class="tag">Premiums</span><p>Average California premiums are up <strong>84%</strong> from the end of 2020 to March 2026.</p></div>
+        <div class="card"><span class="tag">Last resort</span><p>The FAIR Plan — the insurer of last resort — was approved for a <strong>29.1% statewide increase effective 15 October 2026</strong>.</p></div>
+        <div class="card"><span class="tag">Carriers</span><p><strong>Seven of California's twelve largest</strong> home insurers have cut or halted new underwriting. Allstate has requested +34%; State Farm was granted +17%.</p></div>
+        <div class="card"><span class="tag">Tahoe specifically</span><p>State Farm and Travelers <em>"just don't write new policies in the Tahoe market anymore."</em> Owners who are non-renewed report rates rising <strong>100% or more</strong>.</p></div>
+      </div>
+
+      <h3 style="margin-top:34px">The $3M cap is a specific problem for this exact price band</h3>
+      <p>The California FAIR Plan caps residential payouts at <strong style="color:#fff">$3 million total</strong> — dwelling, other structures and contents combined. Stanford's Michael Wara notes that's "four times the median California home value."</p>
+      <p>For a $1.2M house, that's ample. <strong style="color:#fff">For a $2.5–3M house, the cap binds.</strong> Post-fire rebuild costs spike violently — every contractor in the basin bids on the same thousand rebuilds at once — so you can be fully insured on paper and structurally underinsured in fact. A "difference in conditions" wrap adds liability, water and loss-of-use cover, but does not lift the fire cap.</p>
+
+      <div class="callout warn">
+        <p><strong>Tahoe is named as a concentration problem in the FAIR Plan's own exposure data.</strong> One Lake Tahoe ZIP code — roughly 50% second homes — carries <strong>$9 billion</strong> of FAIR exposure by itself. Statewide, FAIR exposure is up <strong>234% to $700 billion</strong> and policy count up 151%. After the 2025 LA fires the plan had to assess its member insurers $1 billion. This is not a stable arrangement, and you would be buying into its single most concentrated pocket.</p>
+      </div>
+
+      <p style="margin-top:18px"><strong style="color:#fff">The Nevada side is worse, not better.</strong> There is no FAIR Plan at all — the enabling bill failed in 2025. Non-renewal notice is shorter. And under AB 376, effective 1 January 2026, a Nevada policy <em>may split out or exclude wildfire coverage entirely</em>. Nevada wildfire non-renewals rose 82% in a single year.</p>
+    </section>
+
+    <!-- FIRE -->
+    <section id="fire">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 4 — The tail that isn't a tail</div>
+      <h2>Fire risk is recent, local, and already in the data</h2>
+      <p>The Caldor Fire, 2021: <strong style="color:#fff">221,835 acres, 1,003 structures destroyed, more than 50,000 people evacuated</strong>, and a mandatory evacuation of <em>all</em> of South Lake Tahoe — a city of 22,000. The fire crossed Highways 50 and 89 and descended into the basin. Before that: Angora in 2007, Gondola in 2002.</p>
+
+      <p>What the literature says about the effect on price, which is the part people skip:</p>
+
+      <div class="callout warn">
+        <p>The San Francisco Fed found that from 2008–2017 distance from a fire barely affected value — but from 2018–2021 it became worth about 2% of value. Critically: <strong>"controlling for risk classification and insurance access does little to limit the impact of distance to fire zones on home values."</strong> Buying insurance does not neutralise the value hit. Sierra Nevada mountain areas specifically showed declines relative to the state average.</p>
+      </div>
+
+      <p style="margin-top:18px">Hedonic studies put homes about two miles from a burn zone at <strong style="color:#fff">−15%</strong>. Prices fall roughly 10% after a first fire and a further 23% after a second.</p>
+      <p><strong style="color:#fff">Note the asymmetry.</strong> A fire that <em>misses</em> you still costs a lost season, smoke remediation, and a repricing of the whole basin. You do not need to burn to lose money. That's what makes this a systematic cost rather than a tail risk.</p>
+    </section>
+
+    <!-- AI -->
+    <section id="ai">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 5 — The confounder</div>
+      <h2>The Bay Area AI money is real. It's just aimed elsewhere.</h2>
+      <p>This is the argument everyone makes, so it deserves a fair hearing. The evidence for it is genuinely strong:</p>
+      <p>San Francisco office vacancy has fallen to 29.7% from 34.7% a year earlier. AI firms account for <strong style="color:#fff">30% of all leasing since 2023 and more than three-quarters of net absorption</strong>. SF pending home sales are up 17% year over year — the largest gain of any major US metro. Lead AI roles clear $350K base plus multi-million equity. Sergey Brin paid <strong style="color:#fff">$42 million</strong> for a Crystal Bay lakefront estate in January. Agents describe their client base as "overwhelmingly from the Bay Area."</p>
+
+      <p style="margin-top:18px">All true. Here's why it doesn't rescue a $1–3M non-lakefront house:</p>
+
+      <ol class="numlist bear">
+        <li><b>Wrong segment.</b><span>Brin's $42M is not your comparable. Liquidity-event money buys trophies — lakefront, Nevada side, $5M and up. The $1–3M non-lakefront band is the most substitutable, least scarce inventory in the basin. Which is precisely why Incline's active listings <strong>more than doubled year over year to 7.6 months of supply</strong> while the trophy market set records. Those two facts are the same fact.</span></li>
+        <li><b>AI mints far fewer millionaires per dollar than previous booms.</b><span>AI companies "can be revenue-strong without being headcount-heavy… the job market not surging like the last boom, partly because AI firms often run leaner." The 1999 and 2012–21 cycles created tens of thousands of mid-tier millionaires — precisely the $1–3M second-home buyer. This cycle creates a narrow band of very rich people and a lot of ordinary salaries.</span></li>
+        <li><b>The tax arbitrage points at Nevada, not California.</b><span>A Bay Area seller with a large liquidity event saves <strong>13.3% in California income tax</strong> by establishing Nevada residency — a sum that dwarfs the house. That's genuinely price-insensitive demand. But it flows to Incline Village, Crystal Bay and Zephyr Cove. Buy on the California side and you get the demand story's headlines without its actual buyer.</span></li>
+        <li><b>Correlation risk — the one that should actually worry you.</b><span>If your income and equity are already AI-linked, buying Tahoe with IPO money isn't diversification, it's tripling down on a single factor. The top ten S&amp;P names are now <strong>35% of the index versus 25% at the dot-com peak</strong>, and analysts flag 2026–27 as the highest-risk window if AI capital spending doesn't convert to productivity before 2030. In that scenario you take the hit in your compensation, your portfolio and an illiquid house you cannot sell — all at once. This is the <em>worst</em> asset to hold in the exact scenario where your other assets fail.</span></li>
+      </ol>
+    </section>
+
+    <!-- RENTAL -->
+    <section id="rental">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 6 — The missing control</div>
+      <h2>Don't underwrite rental income. You probably can't get a permit.</h2>
+      <p>This is where most Tahoe spreadsheets quietly break. Every jurisdiction around the lake has capped short-term rentals:</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Jurisdiction</th><th>Regime</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Truckee</strong></td><td><strong>1,255-permit cap with a waitlist</strong>, plus a <strong>365-day waiting period after purchase</strong> before you may even apply. 12% transient occupancy tax.</td></tr>
+            <tr><td><strong>Placer County</strong><br><span style="font-size:.86rem;color:var(--soft)">(North Shore)</span></td><td>3,900 cap; <strong>3,511 issued as of 1 June 2026 — roughly 300 left.</strong> Once the cap is hit, a 30-night minimum applies.</td></tr>
+            <tr><td><strong>South Lake Tahoe</strong></td><td><strong>Hard cap of 900</strong> in residential zones. New permits only become available as existing ones are relinquished or revoked.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top:20px">Even with a permit the economics are thinner than advertised. North Lake Tahoe's median short-term rental grosses <strong style="color:#fff">$83K at 51% occupancy</strong>. Management takes 20–25%, platforms another 3–5%, plus cleaning, taxes and accelerated wear. And <strong style="color:#fff">60–70% of revenue arrives in peak winter and summer weeks</strong> — the exact weeks you bought the house to use. You can have the income or the house. Not both.</p>
+
+      <div class="callout warn">
+        <p><strong>And demand is currently falling.</strong> Summer 2025: total room revenue down 30%, rooms occupied down 18%, average daily rate down 14.5% against 2024. Winter 2025–26: North Tahoe occupancy down 11%.</p>
+      </div>
+    </section>
+
+    <!-- CLIMATE -->
+    <section id="climate">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 7 — The secular trend</div>
+      <h2>A thirty-year hold is a thirty-year bet on snow</h2>
+      <p>Sierra snowpack finished the 2025–26 "whiplash winter" at <strong style="color:#fff">68% of normal</strong>. The season itself is worth describing, because the volatility is the point: no Thanksgiving opening, then ten feet of snow at Christmas, then five dry weeks, then nine feet in five days in February, then melting at 1% per day through late March with April 1 tracking toward the second-lowest on record. Homewood closed on 17 March in seventy-degree heat.</p>
+      <p>Mid-century projections cut <strong style="color:#fff">two to four weeks from western ski seasons</strong>, with Tahoe's lower elevations among the most exposed in North America.</p>
+      <p>Big snow years will keep happening. But a market that cannot reliably predict whether it opens for Christmas has trouble sustaining a premium — and the variance itself is costly, independent of the trend.</p>
+    </section>
+
+    <!-- MATH -->
+    <section id="math">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 8 — The result</div>
+      <h2>Ten years, head to head</h2>
+      <p><strong style="color:#fff">Setup:</strong> $2.0M purchase plus 1.5% buying costs = $2.03M basis. All cash. Carry of $68K/year growing at 4% (≈$816K cumulative). Sale at 7% transaction cost. Personal-use value credited at <strong style="color:#fff">$30K/year = $300K</strong> — what you'd otherwise spend renting. That last assumption is deliberately generous to the house.</p>
+
+      <div class="tw">
+        <table>
+          <thead><tr><th>Path</th><th class="num">10-year outcome</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr class="lo"><td>Tahoe at 0%/yr</td><td class="num"><strong>$1.34M</strong></td><td>The national real-decline scenario</td></tr>
+            <tr class="lo"><td><strong>Tahoe at 3.5%/yr — base case</strong></td><td class="num"><strong>$2.10M</strong></td><td>Roughly the current North Shore trend</td></tr>
+            <tr><td>Tahoe at 6%/yr</td><td class="num">$2.82M</td><td>Requires re-acceleration</td></tr>
+            <tr><td>Tahoe at 9.5%/yr</td><td class="num">$4.09M</td><td>A repeat of 2015–2025 — see the caveat below</td></tr>
+            <tr class="hi"><td><strong>California munis at 3.5% tax-free</strong></td><td class="num"><strong>$2.86M</strong></td><td>No volatility, daily liquidity, no fire</td></tr>
+            <tr><td>Treasuries at 4.5%</td><td class="num">$2.64M</td><td>Risk-free; exempt from state tax</td></tr>
+            <tr><td>S&amp;P at 4%/yr (CAPE-implied)</td><td class="num">$2.68M</td><td>After ~33% capital gains at exit</td></tr>
+            <tr class="hi"><td>S&amp;P at 8%/yr (historical)</td><td class="num">$3.60M</td><td>After ~33% capital gains at exit</td></tr>
+            <tr><td>S&amp;P at 0%/yr</td><td class="num">$2.03M</td><td>The CAPE-above-40 historical analogue</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <p><strong>The number that settles it:</strong> Tahoe must compound at roughly <strong>6% a year for a decade just to match a boring municipal bond fund</strong>. To beat the S&amp;P at its long-run 8%, it needs about 7.5–8%.</p>
+      </div>
+
+      <h3 style="margin-top:34px">About that 9.5% decade — the most common error in Tahoe reasoning</h3>
+      <p>South Lake Tahoe did appreciate roughly 148% over the past ten years. But that is measured <strong style="color:#fff">off a post-crash trough</strong>. SLT peaked near $500K in 2006, fell to roughly $250K by 2012, and the "decade of growth" is mostly that recovery plus a once-in-a-century combination of zero interest rates and a pandemic migration shock. Neither repeats.</p>
+      <p>Using a trough-to-peak recovery as a forward estimate is survivorship bias with a real estate licence. It's the same mistake as quoting a drug's effect size from the arm of the trial that happened to work.</p>
+      <p><strong style="color:#fff">What actually happened last time the cycle turned:</strong> Tahoe median prices fell 13% in 2011 and a further 11% in 2012. Second homes are the highest-beta housing asset there is, for the simple reason that nobody <em>has</em> to own one.</p>
+    </section>
+
+    <!-- BULL -->
+    <section id="bull">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 9 — The competing hypothesis</div>
+      <h2>The honest bull case</h2>
+      <p>I'd be doing this badly if I only presented the side I landed on. Here is the strongest version of the opposite argument, including the one that genuinely undercuts my own conclusion:</p>
+
+      <ol class="numlist">
+        <li><b>The supply constraint is real and legally permanent.</b><span>Every structure in the basin needs a development right. Land coverage is capped per parcel to protect lake clarity. Expanding means buying transferable coverage from someone else. This is a genuine, entrenched supply cap that almost no other US market has.</span></li>
+        <li><b>The Nevada income-tax arbitrage is enormous and price-insensitive.</b><span>For someone realising a large liquidity event, 13.3% of California income tax dwarfs the entire cost of the house. That demand is structural, not cyclical, and it grows with AI wealth.</span></li>
+        <li><b>The "safe" comparison isn't actually safe.</b><span>At a CAPE of 41.29 — a level reached only in 1999–2000 — history says the S&amp;P has fallen about 30% over the following three years, and Invesco's work implies slightly <em>negative</em> ten-year annualised returns. If you genuinely believe equities return 0–4% for a decade, real assets in supply-capped locations look considerably better. <strong>This argues against my conclusion and I'm not going to bury it.</strong></span></li>
+        <li><b>Inflation is sticky.</b><span>Core PCE accelerated from 3.0% in December 2025 to 3.3% in June 2026. The Fed pushed cuts to 2027–28 and markets now price one to two hikes. Hard assets are a reasonable hedge — though this cuts both ways, since it also keeps your mortgage expensive.</span></li>
+        <li><b>The turn may already be in.</b><span>Second-home mortgages rose 4.1% in 2025 — the first annual increase in four years.</span></li>
+        <li><b>Consumption value is real, and I've modelled it conservatively.</b><span>If a family genuinely uses the place eight weeks a year for twenty years, the investment framing is simply the wrong lens, and everything above changes.</span></li>
+      </ol>
+
+      <div class="callout warn">
+        <p><strong>Where the bull case breaks:</strong> arguments 1 and 2 are reasons to buy <em>lakefront, Nevada-side trophy property</em> — not the thing being evaluated. Argument 5 is an increase of 3,543 mortgages from a base still 50% below 2019 and 65% below the 2021 peak. And argument 3 is a case against equities, not a case for Tahoe: "stocks are expensive" is not a thesis for an asset with a 3.4% negative carry.</p>
+      </div>
+    </section>
+
+    <!-- QA -->
+    <section id="qa">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 10 — Limitations</div>
+      <h2>Where the data is bad, and what I did about it</h2>
+      <p>You'll appreciate this section more than the rest of it. Tahoe market data is unusually polluted, and I'd rather show you the conflicts than average them into a clean-looking number.</p>
+
+      <div class="conflict">
+        <b>Conflict 1 — South Lake Tahoe doesn't agree with itself on direction</b>
+        <p>Redfin-sourced data shows median sale price at $695K, <em>up</em> 5.5%. Zillow's home value index shows $666,661, <em>down</em> 0.9%. These disagree on sign. Median sale price is mix-sensitive — a handful of expensive sales move it — whereas the value index is mix-adjusted and closer to "what does a given house do." I weighted the index. Directionally: SLT is flat to down, Truckee and North Shore modestly up.</p>
+      </div>
+
+      <div class="conflict">
+        <b>Conflict 2 — The headline luxury numbers are noise, and I discarded them</b>
+        <p>A widely-repeated figure claims the Truckee/North Tahoe median hit $2,070,000 in February 2026, up 33.5% year over year. But Truckee recorded 53 single-family sales in the <em>entire quarter</em> — a single month is perhaps ten to fifteen transactions. A 33.5% "gain" on a dozen sales is composition, not appreciation. Same problem with the "luxury median $2.5M, +14%" figure. Neither is evidence of anything.</p>
+      </div>
+
+      <div class="conflict">
+        <b>Conflict 3 — Inflation, depending on which index</b>
+        <p>One source cites 4.2% (CPI, in a real-return context); the Fed reports core PCE at 3.3% and projects 3.6% headline. Different instruments, same reading: inflation is meaningfully above target and real national home price growth is negative.</p>
+      </div>
+
+      <div class="conflict">
+        <b>Systematic bias in the source pool</b>
+        <p>The large majority of Tahoe-specific market commentary comes from brokerage blogs, which are structurally promotional — they're paid when transactions happen, in either direction. Wherever possible I anchored on transaction counts and MLS-derived figures rather than narrative, and used non-conflicted sources for the risk side: the San Francisco Fed, Stanford, Insurance Journal, Case-Shiller, Placer County, the Tahoe Regional Planning Agency, CAL FIRE. The pattern is consistent — <strong style="color:#fff">broker narrative runs materially more bullish than the underlying transaction data.</strong></p>
+      </div>
+
+      <div class="conflict">
+        <b>What I could not verify</b>
+        <p>Zillow, Redfin and The Real Deal blocked direct retrieval, so those figures come from search summaries of those sources rather than the pages themselves. And actual insurance quotes are property-specific — they can only be resolved against a real address.</p>
+      </div>
+
+      <div class="conflict">
+        <b>Sensitivity of the model</b>
+        <p>The ten-year table is illustrative and turns on two assumptions: the insurance growth rate (modelled inside a 4% blended carry growth — if insurance alone compounds at 8%+, every Tahoe row worsens by roughly $80–120K) and the personal-use credit ($300K, generous). Changing the appreciation rate by one percentage point moves the ten-year outcome by about $200K.</p>
+      </div>
+    </section>
+
+    <!-- ALTS -->
+    <section id="alts">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 11 — The control group</div>
+      <h2>What else $2M could do</h2>
+      <ol class="numlist">
+        <li><b>California municipal bonds, ~3.2–3.7% fully tax-free.</b><span>For a top-bracket California resident, a 3.5% muni is a <strong>~6.25% taxable-equivalent yield</strong>. Zero volatility, daily liquidity, no roof, no insurance, no fire. This — not the S&amp;P — is the benchmark Tahoe actually has to beat, and it doesn't.</span></li>
+        <li><b>Ten-year TIPS at ~2.3% real.</b><span>Direct inflation protection with core PCE sticky at 3.3% and the Fed possibly hiking. The cleanest available hedge against the exact macro scenario that worries people.</span></li>
+        <li><b>Treasuries at ~4.3–4.7%.</b><span>Exempt from California income tax, which is worth roughly 0.6% of extra after-tax yield versus corporates.</span></li>
+        <li><b>Diversify <em>away</em> from AI, not into a levered proxy for it.</b><span>If compensation and equity are already AI-linked, the highest-value move is ex-US developed, value, and short-duration credit — not a house whose buyer pool is the same cohort as the employer.</span></li>
+        <li><b>Listed REITs, if the goal is real estate specifically.</b><span>Same asset class with daily liquidity, professional management, no concentration, no insurance crisis and no snow-removal contract. Worse tax treatment, dramatically better risk profile.</span></li>
+        <li><b>Rent Tahoe instead.</b><span>$30–50K a year rents a spectacular house for eight weeks with zero carry, zero fire risk, zero illiquidity and complete optionality. Against a $68K annual carry plus $2M locked up, renting isn't the poor cousin — <strong>it's straightforwardly the better trade</strong> unless the house gets heavy use.</span></li>
+      </ol>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 12 — Protocol, if you proceed anyway</div>
+      <h2>Non-negotiables</h2>
+      <ol class="numlist">
+        <li><b>Get a written, bindable insurance quote before removing contingencies.</b><span>Not an estimate — a quote. Tahoe deals now die at this step routinely, and discovering the number after closing is a five-figure annual mistake.</span></li>
+        <li><b>Stay under about $1.5M if you want the FAIR Plan backstop to mean anything.</b><span>The $3M cap includes other structures and contents, and post-fire rebuild costs spike.</span></li>
+        <li><b>Buy hardened, or budget to harden immediately.</b><span>Class A roof, ember-resistant venting, non-combustible zone 0–5 feet, 100 feet of defensible space, monitored water shutoff. This qualifies for up to twelve FAIR Plan wildfire discounts worth up to 16.4% off the wildfire portion — and materially improves your odds with an admitted carrier.</span></li>
+        <li><b>Prefer in-town Truckee, Tahoe Donner or Northstar over deep-forest parcels.</b><span>Hydrant access, evacuation routes and Truckee's Fire Risk Reduction Community designation (listed through June 2028) all matter to both survival and insurability.</span></li>
+        <li><b>Verify short-term rental permit status and transferability in writing before offering.</b><span>Assume zero rental income in the base case. Treat any permit as upside, never as underwriting.</span></li>
+        <li><b>Nevada side only if you'll genuinely establish residency.</b><span>Otherwise you surrender the FAIR Plan backstop and accept wildfire-exclusion risk for a property-tax saving of $1,500–3,000 a year. Bad trade.</span></li>
+        <li><b>Pay cash or near-cash.</b><span>At 6.81%, leverage on a 3.4%-negative-carry asset is how a mediocre investment becomes a forced sale.</span></li>
+        <li><b>Size it under 10–15% of net worth and label it consumption.</b><span>Then enjoy it — which is the only reliable return this asset offers.</span></li>
+      </ol>
+    </section>
+
+    <!-- BOTTOM -->
+    <section id="verdict">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 13 — Conclusion</div>
+      <h2>Bottom line</h2>
+      <p><strong style="color:#fff">Would I buy it? No — not as an investment.</strong></p>
+      <p><strong style="color:#fff">Would I expect it to beat the S&amp;P 500?</strong> No, on the base case. But that's the wrong question, because the S&amp;P at a CAPE of 41 may itself return nothing much for a decade. The right question is whether it beats tax-free munis at 3.5% with zero risk — and the answer is clearly no, unless Tahoe compounds at 6%+ for ten years. Which would require the pandemic-era melt-up to repeat, from a higher base, into rising insurance costs, falling tourism, shortening winters and doubling inventory.</p>
+
+      <div class="callout warn">
+        <p><strong>The thing to internalise:</strong> the AI-wealth thesis is real, but it is bidding for lakefront trophies on the Nevada side, while the house in question is the most substitutable inventory in the basin. Meanwhile California is systematically repricing every wildland-interface property in the state and that process has years left to run. You'd be buying the segment with the demand story's headlines but not its buyer — while wearing the full cost of its risk.</p>
+      </div>
+
+      <p style="margin-top:20px">If you want a place the family loves for twenty years: buy it deliberately as consumption, pay cash, buy it hardened, buy it under the FAIR cap, and stop calling it an investment. That's a good decision, and I'd support it.</p>
+      <p>The investment case is not.</p>
+
+      <div class="disclaimer">
+        <p>This is analysis, not investment advice. I am not a financial advisor, and neither is the machine that wrote this. Roughly 35 sources were checked, key figures cross-referenced against two or more, and the conflicts are reported in Section 10 rather than resolved. Do your own due diligence.</p>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section id="sources">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 14 — References</div>
+      <h2>Selected sources</h2>
+      <div class="srcs">
+        <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/08/wildfires-and-real-estate-values-in-california/">SF Fed — Wildfires and Real Estate Values in California</a>
+        <a href="https://www.insurancejournal.com/news/west/2026/07/22/878571.htm">Insurance Journal — Luxury Homes Raising Risks for CA FAIR Plan</a>
+        <a href="https://phys.org/news/2026-06-california-home-crisis-wildfire-country.html">Stanford — CA insurance crisis spreading beyond wildfire country</a>
+        <a href="https://www.tahoedailytribune.com/news/la-fires-fuel-concerns-over-rising-cost-availability-of-tahoe-homeowners-insurance/">Tahoe Daily Tribune — Tahoe insurance cost and availability</a>
+        <a href="https://www.latentinsure.com/high-value-home-insurance/lake-tahoe">Latent Insurance — Lake Tahoe &amp; Truckee premiums 2026</a>
+        <a href="https://www.fs.usda.gov/about-agency/features/caldor-fire-defending-lake-tahoe-basin">US Forest Service — Caldor Fire: Defending the Tahoe Basin</a>
+        <a href="https://www.placer.ca.gov/6109/Short-Term-Rental-Program">Placer County — Short-Term Rental Program</a>
+        <a href="https://www.townoftruckee.gov/679/Fire-Hazard-Severity-Zone-Update">Town of Truckee — Fire Hazard Severity Zone Update</a>
+        <a href="https://www.prnewswire.com/news-releases/sp-cotality-case-shiller-index-reports-annual-gain-in-may-2026-302836607.html">S&amp;P Cotality Case-Shiller — May 2026</a>
+        <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm">Federal Reserve — FOMC statement, June 2026</a>
+        <a href="https://www.gurufocus.com/economic_indicators/56/sp-500-shiller-cape-ratio">GuruFocus — S&amp;P 500 Shiller CAPE ratio</a>
+        <a href="https://www.northtahoehomes.com/tahoe-truckee-real-estate-market-update-q1-2026/">Tahoe-Truckee Q1 2026 market data</a>
+        <a href="https://renorealtyblog.com/incline-village-real-estate-market-april-2026/">Incline Village market — April 2026</a>
+        <a href="https://renorealtyblog.com/2012/01/lake-tahoe-home-prices-drop-13-percent-in-2011.html">Lake Tahoe prices −13% in 2011</a>
+        <a href="https://www.redfin.com/news/second-home-mortgages-increased-in-2025/">Redfin — Vacation-home mortgages tick up</a>
+        <a href="https://airbtics.com/annual-airbnb-revenue-in-north-lake-tahoe-united-states/">Airbtics — North Lake Tahoe STR revenue</a>
+        <a href="https://www.tahoedailytribune.com/news/tahoe-tourism-saw-less-international-travel-and-tighter-wallets-this-summer/">Tahoe Daily Tribune — Tourism softness</a>
+        <a href="https://www.sierrasun.com/news/how-did-tahoe-tourism-weather-the-winter-pt-1-visitation-numbers-show-resilience/">Sierra Sun — Winter visitation</a>
+        <a href="https://tahoe.ucdavis.edu/changing-winters">UC Davis TERC — Changing Winters at Tahoe</a>
+        <a href="https://www.climate.gov/news-features/climate-and/climate-skiing">NOAA Climate.gov — Climate and skiing</a>
+        <a href="https://www.spokesman.com/stories/2026/feb/26/sierra-nevada-snowpack-just-68-of-normal-after-whi/">Sierra snowpack 68% of normal</a>
+        <a href="https://therealdeal.com/san-francisco/2026/07/01/san-francisco-office-vacancy-down-5-points-in-a-year/">The Real Deal — SF office vacancy</a>
+        <a href="https://kidder.com/market-reports/san-francisco-office-market-report/">Kidder Mathews — SF office market Q1 2026</a>
+        <a href="https://www.trpa.gov/wp-content/uploads/documents/Permitting-Procedure-Manual.pdf">TRPA — Permitting Procedure Manual</a>
+        <a href="https://www.bankrate.com/mortgages/jumbo-loan-rates/">Bankrate — Jumbo mortgage rates</a>
+        <a href="https://www.kiplinger.com/investing/etfs/best-tax-free-municipal-bond-etfs">Kiplinger — Tax-free municipal bond ETFs</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Researched and written with Claude Code · <a href="/val/">back to the Claude Code guide</a><br>
+    <span style="opacity:.6">Analysis as of 3 August 2026. Markets move; this page does not.</span>
+  </footer>
+</body>
+</html>
