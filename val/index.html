@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code for Val | A Field Guide, Written for a Scientist</title>
+  <meta name="description" content="A plain-English field guide to how Claude Code works and how to get good results out of it — written for Val, and explained the way a scientist would want it explained.">
+  <link rel="canonical" href="https://10xperps.xyz/val/">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Claude Code for Val">
+  <meta property="og:description" content="How Claude Code actually works, and how to get good results out of it — explained with beakers, controls, and a healthy respect for reproducibility.">
+  <meta property="og:url" content="https://10xperps.xyz/val/">
+  <meta property="og:site_name" content="10X">
+
+  <style>
+    *{box-sizing:border-box}
+    :root{
+      --bg:#050505;--panel:#101010;--panel2:#151515;
+      --line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.16);
+      --text:#fff;--muted:rgba(255,255,255,.66);--soft:rgba(255,255,255,.48);
+      --green:#b8ff00;--green2:#42f56f;--cyan:#5ad9ff;--amber:#ffc15d
+    }
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at 78% 6%,rgba(184,255,0,.13),transparent 26%),
+        radial-gradient(circle at 6% 20%,rgba(66,245,111,.09),transparent 24%),
+        radial-gradient(circle at 92% 62%,rgba(90,217,255,.07),transparent 26%),
+        var(--bg);
+      color:var(--text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.55;-webkit-font-smoothing:antialiased
+    }
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    nav{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav-inner{max-width:1000px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{color:#fff;font-weight:950;font-size:1.12rem;letter-spacing:-.05em}
+    .brand span{color:var(--green)}
+    .nav-links{display:flex;align-items:center;gap:18px}
+    .nav-links a{color:rgba(255,255,255,.68);font-weight:750;font-size:.9rem}
+
+    main{max-width:1000px;margin:0 auto;padding:60px 24px 90px}
+
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:.74rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 18px rgba(184,255,0,.7);animation:pulse 2.6s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+    h1{font-size:clamp(2.5rem,6.4vw,4.9rem);line-height:.94;letter-spacing:-.055em;margin:20px 0 20px;font-weight:900}
+    h1 em{font-style:normal;color:var(--green)}
+    .lead{font-size:1.2rem;color:rgba(255,255,255,.85);max-width:720px;margin:0 0 8px}
+    .lead-2{font-size:1.05rem;color:var(--muted);max-width:720px;margin:14px 0 0}
+
+    h2{font-size:clamp(1.6rem,3.2vw,2.35rem);letter-spacing:-.05em;line-height:1.06;margin:0 0 10px;font-weight:900}
+    .h2-kicker{color:var(--soft);font-size:.74rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+    h3{font-size:1.05rem;margin:0;color:#fff;letter-spacing:-.02em;font-weight:850}
+    p{color:var(--muted);font-size:1.01rem;margin:0;max-width:760px}
+    p + p{margin-top:14px}
+    section{margin-top:66px;scroll-margin-top:80px}
+
+    .hero-card{background:linear-gradient(150deg,rgba(184,255,0,.13),rgba(255,255,255,.025));border:1px solid rgba(184,255,0,.24);border-radius:16px;padding:24px;margin-top:34px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+    .card-title{font-size:.72rem;color:var(--soft);letter-spacing:.18em;text-transform:uppercase;font-weight:900;margin-bottom:12px}
+    .hero-card .answer{font-size:1.16rem;color:#fff;font-weight:700;letter-spacing:-.02em;line-height:1.45}
+    .hero-card .answer b{color:var(--green);font-weight:850}
+
+    .toc{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+    .toc a{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;color:#fff;background:rgba(255,255,255,.04);font-weight:750;font-size:.86rem}
+    .toc a:hover{background:rgba(184,255,0,.12);border-color:rgba(184,255,0,.35);text-decoration:none}
+
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px}
+    .card b.tag{display:block;font-size:.72rem;color:var(--green);text-transform:uppercase;letter-spacing:.15em;margin-bottom:11px;font-weight:900}
+    .card p{font-size:.95rem;margin-top:9px}
+
+    /* Lab bench: analogy rows */
+    .bench{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .bench-row{display:grid;grid-template-columns:minmax(0,.9fr) 44px minmax(0,1.3fr);align-items:center;gap:0;border-bottom:1px solid var(--line)}
+    .bench-row:last-child{border-bottom:none}
+    .bench-row > div{padding:17px 20px}
+    .bench-lab{background:rgba(90,217,255,.06);color:#fff;font-weight:800;font-size:.97rem;letter-spacing:-.01em}
+    .bench-arrow{background:rgba(255,255,255,.02);color:var(--green);text-align:center;font-weight:900;padding:0 !important;font-size:1.05rem}
+    .bench-cc{color:var(--muted);font-size:.96rem;background:rgba(184,255,0,.035)}
+    .bench-cc b{color:#fff;font-weight:800}
+
+    /* Method loop */
+    .loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px;counter-reset:step}
+    .step{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:13px;padding:19px;position:relative}
+    .step:before{counter-increment:step;content:counter(step);position:absolute;top:14px;right:16px;font-size:2.1rem;font-weight:950;color:rgba(184,255,0,.16);line-height:1}
+    .step h3{margin-bottom:8px;font-size:1rem}
+    .step p{font-size:.9rem}
+
+    /* Tips */
+    .tips{display:grid;gap:14px;margin-top:26px}
+    .tip{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;padding:20px 22px}
+    .tip .n{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:900;margin-bottom:8px}
+    .tip h3{margin-bottom:9px;font-size:1.12rem;letter-spacing:-.025em}
+    .tip p{font-size:.98rem}
+    .tip .why{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.12);color:var(--soft);font-size:.92rem;font-style:italic}
+    .tip .why b{color:var(--green2);font-style:normal;font-weight:800}
+
+    /* Prompt comparison */
+    .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+    .prompt{border-radius:13px;padding:20px;border:1px solid var(--line)}
+    .prompt.bad{background:rgba(255,120,120,.05);border-color:rgba(255,120,120,.25)}
+    .prompt.good{background:rgba(184,255,0,.06);border-color:rgba(184,255,0,.28)}
+    .prompt .label{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:900;margin-bottom:12px}
+    .prompt.bad .label{color:#ff9d9d}
+    .prompt.good .label{color:var(--green)}
+    .prompt .quote{color:#fff;font-size:.99rem;line-height:1.5;font-weight:600}
+    .prompt .note{margin-top:12px;color:var(--soft);font-size:.9rem}
+
+    .callout{background:linear-gradient(150deg,rgba(184,255,0,.1),rgba(255,255,255,.02));border:1px solid rgba(184,255,0,.28);border-radius:15px;padding:24px;margin-top:24px}
+    .callout p{color:rgba(255,255,255,.9);font-size:1.05rem;letter-spacing:-.015em}
+    .callout p strong{color:var(--green)}
+
+    .note-card{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:26px;margin-top:24px}
+    .note-card p{color:rgba(255,255,255,.8);font-size:1.03rem}
+    .sig{margin-top:18px;color:var(--green);font-weight:850;letter-spacing:-.02em}
+
+    .myths{display:grid;gap:12px;margin-top:24px}
+    .myth{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+    .myth .m{color:#ff9d9d;font-weight:800;font-size:.98rem;display:flex;gap:10px}
+    .myth .m:before{content:"✗";flex:0 0 auto;opacity:.85}
+    .myth .r{color:var(--muted);font-size:.96rem;display:flex;gap:10px;margin-top:9px}
+    .myth .r:before{content:"✓";color:var(--green);flex:0 0 auto;font-weight:900}
+    .myth .r b{color:#fff;font-weight:750}
+
+    .glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+    .term{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+    .term b{display:block;color:var(--green);font-size:.95rem;margin-bottom:5px;letter-spacing:-.01em}
+    .term span{color:var(--muted);font-size:.92rem}
+
+    code{background:#181818;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:#e9ffb0;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .cmds{display:grid;gap:10px;margin-top:22px}
+    .cmd{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:baseline;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:13px 17px}
+    .cmd .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--green);font-size:.93rem;font-weight:700}
+    .cmd .v{color:var(--muted);font-size:.94rem}
+
+    .kicker-line{width:44px;height:3px;background:var(--green);border-radius:3px;margin-bottom:18px}
+
+    footer{border-top:1px solid var(--line);padding:34px 24px 44px;color:var(--soft);text-align:center;font-size:.9rem;margin-top:70px}
+    footer a{color:var(--soft)}
+
+    @media(max-width:860px){
+      .grid,.grid-2,.loop,.compare,.glossary{grid-template-columns:1fr}
+      .bench-row{grid-template-columns:1fr;}
+      .bench-arrow{display:none}
+      .bench-lab{border-bottom:1px solid var(--line)}
+      .cmd{grid-template-columns:1fr;gap:5px}
+      main{padding-top:44px}
+      h1{font-size:2.7rem}
+      .nav-links a:nth-child(1){display:none}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="/">10<span>X</span></a>
+      <div class="nav-links">
+        <a href="#method">The method</a>
+        <a href="#tips">Tips</a>
+        <a href="#glossary">Glossary</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <header>
+      <div class="eyebrow"><span class="dot"></span> For Val &nbsp;·&nbsp; peer-reviewed by her son</div>
+      <h1>Claude Code, explained for someone who <em>actually reads the methods section.</em></h1>
+      <p class="lead">Hi Mom. You asked what I do all day and what this "Claude Code" thing actually is. Here's the honest answer, written the way you'd want it written — no hand-waving, no magic, and with the assumptions stated up front.</p>
+      <p class="lead-2">You already know how to do this. You've spent a career designing experiments, controlling variables, and being suspicious of results that look too good. That is <em style="color:#fff;font-style:normal">exactly</em> the skill set. The only new part is the vocabulary.</p>
+
+      <div class="hero-card">
+        <div class="card-title">The one-sentence version</div>
+        <p class="answer">Claude Code is <b>a very fast, very well-read research assistant</b> that lives inside a project, can actually pick up the instruments — read files, run code, run tests, search the internet — and works by forming a hypothesis, testing it, and correcting itself. <b>It is not a search engine, and it is not autocomplete.</b></p>
+      </div>
+
+      <div class="toc">
+        <a href="#what">What it is</a>
+        <a href="#method">The method</a>
+        <a href="#bench">Lab translation</a>
+        <a href="#tips">10 tips</a>
+        <a href="#prompts">Good vs. weak prompts</a>
+        <a href="#myths">Myths</a>
+        <a href="#commands">Useful commands</a>
+        <a href="#glossary">Glossary</a>
+      </div>
+    </header>
+
+    <!-- WHAT IT IS -->
+    <section id="what">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 1 — Definitions</div>
+      <h2>What it actually is</h2>
+      <p>Most people meet AI as a chat box. You type a question, it types a paragraph back. That's a very literate colleague who is stuck behind glass — they can tell you what to do, but they can't touch anything.</p>
+      <p>Claude Code takes the glass away. It gets a terminal, a folder of real files, and permission to run things. It can open the notebook, read the previous 400 pages, change a line, run the analysis, see the error, and fix it — in a loop, without stopping to ask you for each step.</p>
+
+      <div class="grid">
+        <div class="card">
+          <b class="tag">It reads</b>
+          <h3>The whole protocol, not the abstract</h3>
+          <p>It searches the codebase the way you'd do a literature review before touching a pipette — orienting first, acting second.</p>
+        </div>
+        <div class="card">
+          <b class="tag">It acts</b>
+          <h3>Hands, not just opinions</h3>
+          <p>It edits files, runs tests, installs things, queries data, opens a browser. Real actions with real consequences, which is why it asks permission for the risky ones.</p>
+        </div>
+        <div class="card">
+          <b class="tag">It self-corrects</b>
+          <h3>Failure is data</h3>
+          <p>When a test fails, that's not the end of the run — it's a result. It reads the error, updates the hypothesis, and tries again.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE METHOD -->
+    <section id="method">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 2 — Mechanism</div>
+      <h2>It runs the scientific method. Genuinely.</h2>
+      <p>This isn't a cute framing to make it relatable. The loop underneath really is observe → hypothesize → test → revise, run at a few thousand times your patience level.</p>
+
+      <div class="loop">
+        <div class="step">
+          <h3>Observe</h3>
+          <p>Reads the relevant files, the error message, the test output. Gathers the state of the world before proposing anything.</p>
+        </div>
+        <div class="step">
+          <h3>Hypothesize</h3>
+          <p>"The login fails because the date is being parsed in the wrong timezone." A specific, falsifiable claim — not a vibe.</p>
+        </div>
+        <div class="step">
+          <h3>Test</h3>
+          <p>Makes the smallest change that would prove it, then runs the code. The result is unambiguous: it either works or it doesn't.</p>
+        </div>
+        <div class="step">
+          <h3>Revise</h3>
+          <p>Wrong? Discard the hypothesis, don't defend it. Right? Move on. Then repeat until the whole thing is green.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p>The single most useful thing to know: <strong>it is much better at testing hypotheses than at guessing them.</strong> If you give it a way to check its own work — a test, a script, an error message, a screenshot — the quality jumps enormously. Denied that, it's working blind, and like any of us, it will be more confident than it deserves to be.</p>
+      </div>
+    </section>
+
+    <!-- BENCH TRANSLATION -->
+    <section id="bench">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 3 — Translation table</div>
+      <h2>Your lab, converted to units I use</h2>
+      <p>Everything on the left you already do instinctively. Everything on the right is the same idea wearing a different lab coat.</p>
+
+      <div class="bench">
+        <div class="bench-row">
+          <div class="bench-lab">Your bench space</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>The context window.</b> How much it can hold in its head at once. Finite. Cluttering it with irrelevant work makes it slower and sloppier — same as your bench at 6pm on a Friday.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Your SOP binder</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>A file called <code>CLAUDE.md</code>.</b> House rules it re-reads every session: how this project is built, which conventions to follow, what never to touch. Write the rule down once instead of repeating it forever.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Your instruments</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>Tools.</b> Read a file, edit it, run a command, search the web, drive a browser. Same principle as the bench: the assistant is only as capable as what you let it plug in.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Your negative control</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>The test suite.</b> The thing that tells you the result is real and not an artifact. Ask it to <em>run</em> the tests, not just claim they'd pass.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Your lab notebook</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>Git commits.</b> A timestamped, signed record of every change. Crucially, it means any bad step can be undone — nothing is ever truly destroyed.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Pre-registering a study</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>Plan mode.</b> Make it write the plan and get your sign-off <em>before</em> it touches anything. Catches a bad design while it's still cheap — on paper, not in reagents.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">Parallel replicates</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b>Subagents.</b> It can dispatch several assistants at once to investigate different questions independently, then pool the findings. Fan out, then synthesise.</div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lab">A clean bench between runs</div>
+          <div class="bench-arrow">→</div>
+          <div class="bench-cc"><b><code>/clear</code>.</b> Wipes the conversation and starts fresh. When you switch to an unrelated task, do this — otherwise the last experiment contaminates the next one.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section id="tips">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 4 — Protocol</div>
+      <h2>Ten tips that do most of the work</h2>
+      <p>These are in rough order of how much difference they make. The first three are worth more than the other seven combined.</p>
+
+      <div class="tips">
+
+        <div class="tip">
+          <div class="n">Tip 01</div>
+          <h3>Describe the observation, not just the diagnosis</h3>
+          <p>"Fix the login" is a conclusion you've already jumped to. "Users on Safari get logged out after about five minutes, but Chrome is fine, and it started on Tuesday" is a set of observations — and it lets the assistant form its own hypothesis, which is often better than yours because it can actually read the code.</p>
+          <p class="why"><b>Why it works:</b> you're handing over the raw data instead of a pre-filtered summary. Pre-filtering is where information goes to die.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 02</div>
+          <h3>Give it a way to falsify itself</h3>
+          <p>Point it at the failing test, paste the actual error text, give it the command that reproduces the problem, show it the screenshot. Anything that lets it check its own answer without asking you.</p>
+          <p class="why"><b>Why it works:</b> a hypothesis you can't test is just an opinion. With a reproducible check in hand, it will iterate to a real fix on its own instead of producing something plausible-looking.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 03</div>
+          <h3>Make it write the plan first on anything big</h3>
+          <p>For a substantial change, ask for the approach before the work: <em>"Don't write any code yet — tell me how you'd do this and what could break."</em> Read it, argue with it, then release it.</p>
+          <p class="why"><b>Why it works:</b> exactly the same reason you don't design the experiment while the samples are thawing. Correcting a plan costs a minute. Correcting a finished implementation costs an afternoon.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 04</div>
+          <h3>One experiment per session</h3>
+          <p>Finish a task, then <code>/clear</code> before starting an unrelated one. Don't let six half-finished threads share a bench.</p>
+          <p class="why"><b>Why it works:</b> the context window is finite. Old, irrelevant material crowds out the material that matters and makes answers vaguer — cross-contamination, plain and simple.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 05</div>
+          <h3>Write the house rules down once</h3>
+          <p>If you find yourself repeating "always use British spelling in the copy" or "never touch the billing module," put it in <code>CLAUDE.md</code> at the top of the project. It's read automatically at the start of every session.</p>
+          <p class="why"><b>Why it works:</b> it's an SOP. You don't re-explain autoclave settings to every new student — you hand them the binder.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 06</div>
+          <h3>Interrupt early and without guilt</h3>
+          <p>If it's heading somewhere wrong, stop it immediately (<code>Esc</code>) and redirect. Don't politely let it finish a bad run out of some instinct that interrupting is rude.</p>
+          <p class="why"><b>Why it works:</b> it has no ego to bruise and it doesn't sulk. An early correction is pure saved time — you'd kill a contaminated culture at hour one, not day three.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 07</div>
+          <h3>Ask "how confident are you, and what did you actually verify?"</h3>
+          <p>A genuinely useful question, and it will answer it honestly. "I ran the tests and they pass" is a very different claim from "this should work."</p>
+          <p class="why"><b>Why it works:</b> it separates the measured result from the reasonable inference. You'd never let those two share a row in a table, and you shouldn't here either.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 08</div>
+          <h3>Commit often — it's your undo button</h3>
+          <p>Ask it to commit after each working step. Then any wrong turn is a one-line reversal rather than an archaeology project.</p>
+          <p class="why"><b>Why it works:</b> a lab notebook with dated entries. The value isn't the writing, it's being able to go back to the last point where things definitely worked.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 09</div>
+          <h3>Make it show its working on anything that matters</h3>
+          <p><em>"Walk me through what you changed and why"</em> takes ten seconds and catches an astonishing amount. If the explanation doesn't hold together, the code usually doesn't either.</p>
+          <p class="why"><b>Why it works:</b> it's a viva. Explaining a result out loud is where the shaky reasoning becomes obvious — to the assistant as much as to you.</p>
+        </div>
+
+        <div class="tip">
+          <div class="n">Tip 10</div>
+          <h3>Treat it as a capable postdoc, not an oracle</h3>
+          <p>Fast, extremely well-read, tireless, and occasionally confidently wrong about your specific setup — because it wasn't in the room when the decisions were made. Give it context, then check the conclusions.</p>
+          <p class="why"><b>Why it works:</b> it calibrates your trust correctly. Not blind faith, not blanket suspicion — ordinary supervision, which you've done for decades.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PROMPTS -->
+    <section id="prompts">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 5 — Worked examples</div>
+      <h2>Weak request vs. good request</h2>
+      <p>Same person, same problem, wildly different results. The pattern on the right is always: context, observation, constraint, and a way to check.</p>
+
+      <div class="compare">
+        <div class="prompt bad">
+          <div class="label">Weak</div>
+          <p class="quote">"The website is broken, fix it."</p>
+          <p class="note">No observation, no scope, no way to verify. It has to guess what "broken" means before it can do anything useful.</p>
+        </div>
+        <div class="prompt good">
+          <div class="label">Good</div>
+          <p class="quote">"The contact form returns a 500 error when the message field is empty — it should show a validation message instead. Reproduce it first, then fix it, then add a test."</p>
+          <p class="note">Observation, expected behaviour, and a built-in control. It can verify itself end to end.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <div class="prompt bad">
+          <div class="label">Weak</div>
+          <p class="quote">"Make it faster."</p>
+          <p class="note">Faster than what? Measured how? This gets you an unfalsifiable answer.</p>
+        </div>
+        <div class="prompt good">
+          <div class="label">Good</div>
+          <p class="quote">"This page takes about 4 seconds to load. Measure where the time actually goes before changing anything, then tell me the top two causes."</p>
+          <p class="note">Measure first, intervene second. Exactly what you'd insist on in a paper.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <div class="prompt bad">
+          <div class="label">Weak</div>
+          <p class="quote">"Add user accounts to my app."</p>
+          <p class="note">Enormous, unscoped, and touches everything. You'll get a plausible answer to a question you didn't quite ask.</p>
+        </div>
+        <div class="prompt good">
+          <div class="label">Good</div>
+          <p class="quote">"I want users to sign in with email. Before writing anything, look at how the app is structured and give me two options with trade-offs."</p>
+          <p class="note">Literature review, then design, then execution. Never all three at once.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MYTHS -->
+    <section id="myths">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 6 — Sources of error</div>
+      <h2>Things people get wrong</h2>
+
+      <div class="myths">
+        <div class="myth">
+          <div class="m">"It's just a fancy autocomplete."</div>
+          <div class="r"><span><b>It plans, acts and checks.</b> Autocomplete predicts your next word. This reads twenty files, runs the test suite, notices the failure was in a completely different module, and goes and fixes that instead.</span></div>
+        </div>
+        <div class="myth">
+          <div class="m">"If it's confident, it must be right."</div>
+          <div class="r"><span><b>Confidence and accuracy are separate axes</b> — for it and for us. The fix is the same as in the lab: ask what was actually measured versus what was inferred.</span></div>
+        </div>
+        <div class="myth">
+          <div class="m">"You need to know how to code to use it."</div>
+          <div class="r"><span><b>You need to know how to specify a problem</b> — which is a harder and more transferable skill, and one you already have. This website is the proof: you asked for it in a couple of sentences.</span></div>
+        </div>
+        <div class="myth">
+          <div class="m">"It might break something irreversibly."</div>
+          <div class="r"><span><b>Almost nothing here is irreversible.</b> Changes are versioned, anything risky asks permission first, and a bad step can be rewound. The failure mode is wasted time, not lost work.</span></div>
+        </div>
+        <div class="myth">
+          <div class="m">"Longer prompts are always better."</div>
+          <div class="r"><span><b>Relevant beats long.</b> One concrete error message outperforms three paragraphs of background. Signal-to-noise, same as always.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMANDS -->
+    <section id="commands">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 7 — Reference</div>
+      <h2>The handful of commands worth remembering</h2>
+      <p>You don't need to memorise these — but these are the ones I use hourly.</p>
+
+      <div class="cmds">
+        <div class="cmd"><span class="k">/clear</span><span class="v">Clean bench. Wipes the conversation so a new task starts uncontaminated.</span></div>
+        <div class="cmd"><span class="k">Esc</span><span class="v">Stop it mid-run. Use freely and early.</span></div>
+        <div class="cmd"><span class="k">Esc Esc</span><span class="v">Go back to an earlier point in the conversation and take a different branch.</span></div>
+        <div class="cmd"><span class="k">/init</span><span class="v">Writes a first draft of the <code>CLAUDE.md</code> house-rules file by reading the project.</span></div>
+        <div class="cmd"><span class="k">/review</span><span class="v">Reviews proposed changes with fresh eyes — a second reader before submission.</span></div>
+        <div class="cmd"><span class="k">Shift + Tab</span><span class="v">Switches modes, including plan mode — think first, act later.</span></div>
+        <div class="cmd"><span class="k">#</span><span class="v">Starts a line that saves a rule to memory, so you only say it once.</span></div>
+        <div class="cmd"><span class="k">/help</span><span class="v">Everything else. There's more, and it's discoverable.</span></div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="glossary">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 8 — Nomenclature</div>
+      <h2>Glossary, minus the jargon tax</h2>
+
+      <div class="glossary">
+        <div class="term"><b>Model</b><span>The underlying system doing the reasoning. Bigger models think harder and cost more — like choosing between a benchtop centrifuge and the ultracentrifuge.</span></div>
+        <div class="term"><b>Context window</b><span>How much it can hold in working memory at once. Finite, and worth protecting.</span></div>
+        <div class="term"><b>Token</b><span>The unit it reads and writes in — roughly three-quarters of a word. The currency everything is metered in.</span></div>
+        <div class="term"><b>Agent</b><span>An AI that can take actions in the world, not just produce text. The distinction between a consultant and a technician.</span></div>
+        <div class="term"><b>Subagent</b><span>A helper it dispatches to investigate one question in isolation and report back. Parallel replicates.</span></div>
+        <div class="term"><b>Tool</b><span>A capability it's allowed to use — reading files, running commands, searching the web. Its instrument set.</span></div>
+        <div class="term"><b>MCP</b><span>The standard plug that lets it connect to outside systems — your calendar, a database, a design file. A universal adapter.</span></div>
+        <div class="term"><b>Hallucination</b><span>Producing something fluent and wrong. Rarer than the headlines suggest, and mostly solved by giving it a way to check itself.</span></div>
+        <div class="term"><b>Repository (repo)</b><span>The project folder, plus the full dated history of every change ever made to it.</span></div>
+        <div class="term"><b>Commit</b><span>One saved, described, timestamped entry in that history. A notebook page you can always turn back to.</span></div>
+      </div>
+    </section>
+
+    <!-- CLOSING -->
+    <section id="closing">
+      <div class="kicker-line"></div>
+      <div class="h2-kicker">Section 9 — Discussion</div>
+      <h2>One last thing</h2>
+
+      <div class="note-card">
+        <p>Mom — this entire page was built by Claude Code. Not the text pasted into a template: it read the existing 10X website to learn the house style, matched the colours and typography, wrote every word and every line of markup, put it on the internet under the same domain, and emailed you the link. That took one instruction and a few minutes.</p>
+        <p>I'm not telling you that to show off the machine. I'm telling you because the bottleneck in that whole process was never the technology — it was knowing what to ask for and being able to tell whether the result was any good. That's the part you've been training for since your first experiment.</p>
+        <p>The barrier to building things has genuinely collapsed. If there's something you've wanted to exist — a tool for the lab, a way to wrangle a dataset, a website, anything — the honest answer now is that it's a weekend, not a career change.</p>
+        <p>Go and break something. It's all version controlled.</p>
+        <p class="sig">— Lucas ✱</p>
+      </div>
+
+      <div class="callout">
+        <p><strong>If you remember one thing:</strong> the quality of what you get out is set almost entirely by two things — how clearly you describe the observation, and whether you've given it a way to check its own answer. Everything else on this page is a footnote to that.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Built with Claude Code · living at <a href="https://10xperps.xyz/val/">10xperps.xyz/val</a> · made for Val<br>
+    <span style="opacity:.6">Reproducibility statement: yes, you can just ask it to make you one of these too.</span>
+  </footer>
+</body>
+</html>
